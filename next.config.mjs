@@ -52,7 +52,8 @@ const nextConfig = {
   poweredByHeader: false,
   compress: true,
   images: {
-    unoptimized: true,
+    loader: 'custom',
+    loaderFile: './lib/cf-image-loader.js',
     minimumCacheTTL: 31536000,
     remotePatterns: [
       {
@@ -71,9 +72,8 @@ const nextConfig = {
         pathname: '/**',
       },
     ],
-    formats: ['image/avif', 'image/webp'],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    deviceSizes: [640, 1280],
+    imageSizes: [384],
   },
   async headers() {
     return [
