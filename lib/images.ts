@@ -1,24 +1,43 @@
 import fs from 'fs';
 import path from 'path';
 
+// Static fallback manifest for edge/serverless runtimes (e.g. Cloudflare Workers)
+// where `public/` is served from the Assets binding rather than local disk.
+const PUBLIC_FOLDER_FALLBACKS: Record<string, string[]> = {
+  customers: [
+    '/customers/cie-automotive.png',
+    '/customers/dhoot-transmission.png',
+    '/customers/endurance.png',
+    '/customers/hero.jpg',
+    '/customers/honda.png',
+    '/customers/omr-bagla.png',
+    '/customers/rico.jpg',
+    '/customers/som.png',
+    '/customers/tvs.jpg',
+    '/customers/varroc.jpg',
+  ],
+};
+
 /**
  * Scans a folder under the `public` directory and returns a list of relative image paths.
- * Works at server runtime or build time.
+ * Falls back to a static manifest on edge runtimes (Cloudflare Workers) without filesystem access.
  */
 export function getFolderImages(folderName: string): string[] {
   try {
     const dirPath = path.join(process.cwd(), 'public', folderName);
-    if (!fs.existsSync(dirPath)) {
-      return [];
+    if (fs.existsSync(dirPath)) {
+      const files = fs.readdirSync(dirPath);
+      const discovered = files
+        .filter(file => /\.(png|jpe?g|webp|avif|svg)$/i.test(file))
+        .map(file => `/${folderName}/${file}`);
+      if (discovered.length > 0) {
+        return discovered;
+      }
     }
-    const files = fs.readdirSync(dirPath);
-    return files
-      .filter(file => /\.(png|jpe?g|webp|svg)$/i.test(file))
-      .map(file => `/${folderName}/${file}`);
-  } catch (error) {
-    console.error(`Failed to scan images in public/${folderName}:`, error);
-    return [];
+  } catch {
+    // Expected on Cloudflare Workers where `public/` is served via ASSETS
   }
+  return PUBLIC_FOLDER_FALLBACKS[folderName] ?? [];
 }
 
 /**

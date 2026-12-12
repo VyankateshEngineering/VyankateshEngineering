@@ -19,10 +19,11 @@ export const metadata = {
 export default async function PortalLoginPage({
   searchParams,
 }: {
-  searchParams?: { error?: string; callbackUrl?: string };
+  searchParams?: Promise<{ error?: string; callbackUrl?: string }>;
 }) {
+  const sp = searchParams ? await searchParams : undefined;
   const basePath = getPublicPortalPrefix();
-  const safeCallback = getSafePortalCallbackUrl(searchParams?.callbackUrl, basePath);
+  const safeCallback = getSafePortalCallbackUrl(sp?.callbackUrl, basePath);
 
   const session = await auth();
   const role = ((session?.user as { role?: string } | undefined)?.role ?? "").toLowerCase();
@@ -30,7 +31,7 @@ export default async function PortalLoginPage({
     redirect(safeCallback);
   }
 
-  const hasError = !!searchParams?.error;
+  const hasError = !!sp?.error;
 
   async function authenticate(formData: FormData) {
     "use server";

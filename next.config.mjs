@@ -52,7 +52,7 @@ const nextConfig = {
   poweredByHeader: false,
   compress: true,
   images: {
-    unoptimized: false,
+    unoptimized: true,
     minimumCacheTTL: 31536000,
     remotePatterns: [
       {

@@ -16,7 +16,7 @@ import styles from './category.module.css';
 
 export const revalidate = 3600;
 
-interface Props { params: { slug: string } }
+interface Props { params: Promise<{ slug: string }> }
 
 // ── Category-specific content ─────────────────────────────────────────────
 const categoryContent: Record<string, {
@@ -313,7 +313,8 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const category = await getCategory(params.slug);
+  const { slug } = await params;
+  const category = await getCategory(slug);
   if (!category) return {};
 
   const cc = category.content;
@@ -323,7 +324,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : `Browse precision-engineered ${category.name.toLowerCase()} for die casting and industrial manufacturing from Vyankatesh Engineering, Waluj MIDC.`;
   let rawUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vyankateshengg.com';
   const safeUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshengg.com' : (rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`);
-  const url = `${safeUrl}/categories/${params.slug}`;
+  const url = `${safeUrl}/categories/${slug}`;
 
   return {
     title,
@@ -343,13 +344,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CategoryPage({ params }: Props) {
-  const category = await getCategory(params.slug);
+  const { slug } = await params;
+  const category = await getCategory(slug);
   if (!category) notFound();
 
   const cc = category.content;
   let rawBaseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vyankateshengg.com';
   const baseUrl = rawBaseUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshengg.com' : (rawBaseUrl.startsWith('http') ? rawBaseUrl : `https://${rawBaseUrl}`);
-  const url = `${baseUrl}/categories/${params.slug}`;
+  const url = `${baseUrl}/categories/${slug}`;
 
   // Other categories for cross-linking
   let allCategorySlugs: string[] = [];
