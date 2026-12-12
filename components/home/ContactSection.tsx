@@ -96,16 +96,29 @@ export default function ContactSection() {
           throw new Error(`Server returned status ${res.status}. Expected JSON but parsing failed.`);
         }
         
-        if (data.details) {
-          // Extract specific Zod error messages
+        if (data.details && typeof data.details === 'object') {
+          // Support flat Record<string, string>, string[], or Zod format() { _errors: string[] }
           const errorMessages = Object.entries(data.details)
             .filter(([key]) => key !== '_errors')
-            .map(([key, value]: [string, any]) => {
-              const messages = value._errors.join(', ');
-              return `${key}: ${messages}`;
+            .map(([key, value]: [string, unknown]) => {
+              if (typeof value === 'string') {
+                return `${key}: ${value}`;
+              }
+              if (Array.isArray(value)) {
+                return `${key}: ${value.join(', ')}`;
+              }
+              if (
+                value &&
+                typeof value === 'object' &&
+                Array.isArray((value as { _errors?: unknown[] })._errors)
+              ) {
+                return `${key}: ${(value as { _errors: string[] })._errors.join(', ')}`;
+              }
+              return null;
             })
+            .filter((msg): msg is string => Boolean(msg))
             .join(' | ');
-          setErrorMsg(errorMessages || 'Invalid input data');
+          setErrorMsg(errorMessages || data.error || 'Invalid input data');
         } else {
           setErrorMsg(data.error || 'Failed to submit inquiry.');
         }
