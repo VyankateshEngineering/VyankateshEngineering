@@ -184,6 +184,12 @@ export default function ContactSection() {
               ) : (
                 <form className={styles.form} onSubmit={handleSubmit} onFocus={() => setFormFocused(true)} onClick={() => setFormFocused(true)}>
                   {errorMsg && <div role="alert" aria-live="assertive"><p className="text-red-500 mb-4 text-sm bg-red-50 p-3 rounded">{errorMsg}</p></div>}
+
+                  {/* Honeypot field invisible to human users */}
+                  <div style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }} aria-hidden="true">
+                    <label htmlFor="website">Website</label>
+                    <input type="text" id="website" name="website" tabIndex={-1} autoComplete="off" />
+                  </div>
                   
                   <div className={styles.formRow}>
                     <div className={styles.formGroup}>

@@ -13,6 +13,7 @@ import Footer from '@/components/layout/Footer';
 import { settings } from '@/data/settings';
 import { GoogleAnalytics } from '@next/third-parties/google';
 import Script from 'next/script';
+import { escapeJsonLd } from '@/lib/security/sanitize';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -195,13 +196,12 @@ const jsonLd = [
 ];
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // Hide public Header/Footer on /admin (admin has its own shell) — uses x-pathname from middleware
+  // Hide public Header/Footer on disguised portal (portal has its own shell) — uses server-set x-portal-request from middleware
   let isAdmin = false;
   try {
     const { headers } = await import('next/headers');
     const h = await headers();
-    const p = h.get('x-pathname') || h.get('x-invoke-path') || '';
-    isAdmin = p.startsWith('/admin');
+    isAdmin = h.get('x-portal-request') === '1';
   } catch {}
   // Fallback: also check if children contains admin (for static generation where headers not available, admin layout will still render inside but we hide outer chrome via CSS)
   return (
@@ -230,7 +230,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         )}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: escapeJsonLd(jsonLd) }}
         />
       </body>
     </html>

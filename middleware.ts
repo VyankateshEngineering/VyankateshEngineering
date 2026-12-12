@@ -1,25 +1,29 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
+import {
+  getPublicPortalPrefix,
+  INTERNAL_PORTAL_PREFIX,
+  isDecoyProbePath,
+} from "@/lib/admin-config";
 
-/**
- * In-memory rate limiting store.
- * Note: In serverless/edge environments, this works per-isolate.
- * For distributed rate limiting, use Upstash Redis.
- */
 interface RateLimitRecord {
   count: number;
   resetTime: number;
 }
 
+const MAX_RATE_KEYS = 10_000;
 const rateLimitStore = new Map<string, RateLimitRecord>();
-
-// Periodically clean up expired entries to prevent memory leaks
 const CLEANUP_INTERVAL = 60_000;
 let lastCleanup = Date.now();
 
 function cleanupStore(): void {
   const now = Date.now();
+  if (rateLimitStore.size > MAX_RATE_KEYS) {
+    rateLimitStore.clear();
+    lastCleanup = now;
+    return;
+  }
   if (now - lastCleanup < CLEANUP_INTERVAL) return;
   lastCleanup = now;
   for (const [key, record] of rateLimitStore) {
@@ -30,16 +34,16 @@ function cleanupStore(): void {
 }
 
 function checkRateLimit(
-  ip: string,
+  key: string,
   limit: number,
   windowMs: number
 ): { allowed: boolean; remaining: number } {
   cleanupStore();
   const now = Date.now();
-  const record = rateLimitStore.get(ip);
+  const record = rateLimitStore.get(key);
 
   if (!record || now > record.resetTime) {
-    rateLimitStore.set(ip, { count: 1, resetTime: now + windowMs });
+    rateLimitStore.set(key, { count: 1, resetTime: now + windowMs });
     return { allowed: true, remaining: limit - 1 };
   }
 
@@ -51,38 +55,129 @@ function checkRateLimit(
   return { allowed: true, remaining: limit - record.count };
 }
 
+function buildSanitizedHeaders(req: NextRequest, pathname: string): Headers {
+  const h = new Headers(req.headers);
+  // Strip any client-supplied internal routing or Next.js subrequest spoof headers
+  h.delete("x-middleware-subrequest");
+  h.delete("x-portal-request");
+  h.delete("x-portal-base");
+  h.delete("x-invoke-path");
+  h.set("x-pathname", pathname);
+  h.set("x-url", req.nextUrl.href);
+  return h;
+}
+
+function stealthNotFound(req: NextRequest): NextResponse {
+  const notFoundUrl = req.nextUrl.clone();
+  notFoundUrl.pathname = "/__stealth_404__";
+  notFoundUrl.search = "";
+  const res = NextResponse.rewrite(notFoundUrl, { status: 404 });
+  res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  res.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
+  return res;
+}
+
 export default auth((req: NextRequest & { auth: unknown }) => {
   const path = req.nextUrl.pathname;
   const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip")?.trim() ||
+    "unknown";
 
-  // ── Protect /admin/* (server-side, redirect to /admin/login if unauthenticated) ──
-  const isAdmin = path.startsWith("/admin");
-  const isLogin = path === "/admin/login";
-  const isAuthApi = path.startsWith("/api/auth");
+  const publicPrefix = getPublicPortalPrefix();
 
-  // req.auth is populated by NextAuth when session is valid (JWT)
-  const isAuthenticated = !!(req as unknown as { auth?: { user?: unknown } }).auth?.user;
-
-  if (isAdmin && !isLogin && !isAuthApi && !isAuthenticated) {
-    const loginUrl = req.nextUrl.clone();
-    loginUrl.pathname = "/admin/login";
-    // Preserve original destination for post-login redirect
-    loginUrl.searchParams.set("callbackUrl", path + req.nextUrl.search);
-    return NextResponse.redirect(loginUrl);
+  // 1. Stealth-block common scanner/admin probe paths with an opaque 404
+  if (isDecoyProbePath(path)) {
+    return stealthNotFound(req);
   }
 
-  // Rate limit API routes (preserve original behavior)
+  // 2. If ADMIN_PORTAL_PATH is customized, hide the underlying internal folder from direct access
+  if (
+    publicPrefix !== INTERNAL_PORTAL_PREFIX &&
+    (path === INTERNAL_PORTAL_PREFIX || path.startsWith(`${INTERNAL_PORTAL_PREFIX}/`))
+  ) {
+    return stealthNotFound(req);
+  }
+
+  // 3. Disguised Operations Portal routing & protection
+  const isPortalRequest =
+    path === publicPrefix || path.startsWith(`${publicPrefix}/`);
+
+  if (isPortalRequest) {
+    const subPath = path.slice(publicPrefix.length) || "/";
+    const isLogin = subPath === "/login" || subPath.startsWith("/login/");
+
+    // Rate limit portal traffic (stricter on login page)
+    const portalLimit = isLogin ? 30 : 120;
+    const { allowed } = checkRateLimit(
+      `${ip}:portal:${isLogin ? "login" : "app"}`,
+      portalLimit,
+      60_000
+    );
+    if (!allowed) {
+      return new NextResponse("Too many requests.", {
+        status: 429,
+        headers: {
+          "Retry-After": "60",
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex, nofollow",
+        },
+      });
+    }
+
+    const session = (req as unknown as {
+      auth?: { user?: { role?: string } };
+    }).auth;
+    const isAdminAuthenticated =
+      !!session?.user && (session.user.role ?? "").toLowerCase() === "admin";
+
+    if (!isLogin && !isAdminAuthenticated) {
+      const loginUrl = req.nextUrl.clone();
+      loginUrl.pathname = `${publicPrefix}/login`;
+      loginUrl.search = "";
+      loginUrl.searchParams.set("callbackUrl", path + req.nextUrl.search);
+      const redir = NextResponse.redirect(loginUrl);
+      redir.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      redir.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
+      return redir;
+    }
+
+    if (isLogin && isAdminAuthenticated) {
+      const dashUrl = req.nextUrl.clone();
+      dashUrl.pathname = publicPrefix;
+      dashUrl.search = "";
+      const redir = NextResponse.redirect(dashUrl);
+      redir.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      redir.headers.set("Cache-Control", "no-store");
+      return redir;
+    }
+
+    const requestHeaders = buildSanitizedHeaders(req, path);
+    requestHeaders.set("x-portal-request", "1");
+    requestHeaders.set("x-portal-base", publicPrefix);
+
+    const rewriteUrl = req.nextUrl.clone();
+    rewriteUrl.pathname = `${INTERNAL_PORTAL_PREFIX}${subPath === "/" ? "" : subPath}`;
+
+    const response = NextResponse.rewrite(rewriteUrl, {
+      request: { headers: requestHeaders },
+    });
+    response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive, nosnippet");
+    response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    response.headers.set("Pragma", "no-cache");
+    return response;
+  }
+
+  // 4. Rate limit & harden API routes
   if (path.startsWith("/api/")) {
-    // Stricter limit for inquiry submissions
     const isInquiry = path === "/api/inquiries";
-    const limit = isInquiry ? 5 : 60;
-    const windowMs = isInquiry ? 60_000 : 60_000;
+    const isAuth = path.startsWith("/api/auth");
+    const limit = isInquiry ? 5 : isAuth ? 20 : 60;
 
     const { allowed, remaining } = checkRateLimit(
-      `${ip}:${path}`,
+      `${ip}:api:${isInquiry ? "inq" : isAuth ? "auth" : "gen"}`,
       limit,
-      windowMs
+      60_000
     );
 
     if (!allowed) {
@@ -94,40 +189,31 @@ export default auth((req: NextRequest & { auth: unknown }) => {
             "Content-Type": "application/json",
             "Retry-After": "60",
             "X-RateLimit-Remaining": "0",
+            "Cache-Control": "no-store",
           },
         }
       );
     }
 
-    const response = NextResponse.next();
+    const requestHeaders = buildSanitizedHeaders(req, path);
+    const response = NextResponse.next({
+      request: { headers: requestHeaders },
+    });
     response.headers.set("X-RateLimit-Remaining", String(remaining));
-    // Inject pathname header for admin layout (also for API if needed)
-    response.headers.set("x-pathname", path);
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    response.headers.set("X-Content-Type-Options", "nosniff");
     return response;
   }
 
-  // Inject x-pathname header for admin layout auth check (preserves public routes)
-  const requestHeaders = new Headers(req.headers);
-  requestHeaders.set("x-pathname", path);
-  requestHeaders.set("x-url", req.nextUrl.href);
-
+  // 5. Public pages: forward sanitized headers without altering appearance or caching
+  const requestHeaders = buildSanitizedHeaders(req, path);
   return NextResponse.next({
-    request: {
-      headers: requestHeaders,
-    },
+    request: { headers: requestHeaders },
   });
 });
 
 export const config = {
   matcher: [
-    /*
-     * Match all paths except:
-     * - _next/static (static files)
-     * - _next/image (image optimization)
-     * - favicon.ico
-     * - public folder assets (images, fonts, CSS, JS, PDFs)
-     * - robots.txt, sitemap.xml, manifest
-     */
     "/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|css|js|pdf|txt|xml)$).*)",
   ],
 };

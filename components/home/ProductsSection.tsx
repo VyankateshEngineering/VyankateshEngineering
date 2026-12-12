@@ -150,7 +150,7 @@ export default function ProductsSection({ products: propProducts }: ProductsSect
                         style={{ cursor: 'pointer' }}
                         title="Click to view full image"
                       >
-                        <Image src={imageUrl} alt={product.name} fill className={`${styles.image} ${isContain ? styles.imageContain : ''}`} sizes="(max-width: 768px) 100vw, 33vw" />
+                        <Image src={imageUrl} alt={product.name} fill quality={75} loading="lazy" className={`${styles.image} ${isContain ? styles.imageContain : ''}`} sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 380px" />
                         <div className={styles.categoryBadge}>{product.category?.name || 'Uncategorized'}</div>
                       </div>
                       

@@ -2,42 +2,60 @@ import "server-only";
 
 import { put } from "@vercel/blob";
 import { randomUUID } from "crypto";
+import { validateUploadedFile } from "@/lib/security/fileValidation";
+
+function sanitizeBlobPath(rawPath: string): string {
+  const cleaned = rawPath
+    .replace(/\\/g, "/")
+    .replace(/\.\.+/g, "")
+    .replace(/^\/+/, "")
+    .replace(/[^a-zA-Z0-9/_\-.]/g, "");
+  if (!cleaned) {
+    throw new Error("Invalid blob path");
+  }
+  return cleaned;
+}
 
 /**
- * Upload a file to Vercel Blob Store.
- * - Validates image/* and max 5MB
+ * Upload an image file to Vercel Blob Store.
+ * - Validates MIME + magic bytes (JPG, PNG, WEBP, GIF; blocks SVG) and max 5MB
  * - Generates path as `products/{slug}/{uuid}.webp` if basePath is a folder
- * - Uses BLOB_READ_WRITE_TOKEN server-only via @vercel/blob `put` (token never exposed client-side)
- * - access: public
+ * - Uses BLOB_READ_WRITE_TOKEN server-only via @vercel/blob `put`
  */
 export async function uploadToBlob(file: File, path: string) {
-  if (!file.type.startsWith("image/")) {
-    throw new Error("Only image/* files are allowed");
-  }
-  if (file.size > 5 * 1024 * 1024) {
-    throw new Error("File size must be <= 5MB");
+  const checked = await validateUploadedFile(file, "image", 5 * 1024 * 1024);
+  if (!checked.valid) {
+    throw new Error(checked.error);
   }
 
-  // If path already ends with .webp, use as-is; otherwise treat as folder/base and append uuid.webp
-  // Expected base: products/{slug}  -> becomes products/{slug}/{uuid}.webp
-  let finalPath = path;
-  const isFilePath = path.endsWith(".webp") || path.endsWith(".png") || path.endsWith(".jpg") || path.endsWith(".jpeg");
+  const safePath = sanitizeBlobPath(path);
+  let finalPath = safePath;
+  const isFilePath = /\.(webp|png|jpe?g|gif)$/i.test(safePath);
   if (!isFilePath) {
     const uuid = randomUUID();
-    const normalized = path.replace(/\/$/, "");
-    finalPath = `${normalized}/${uuid}.webp`;
+    const normalized = safePath.replace(/\/$/, "");
+    const ext =
+      checked.mime === "image/png"
+        ? "png"
+        : checked.mime === "image/jpeg"
+        ? "jpg"
+        : checked.mime === "image/gif"
+        ? "gif"
+        : "webp";
+    finalPath = `${normalized}/${uuid}.${ext}`;
   }
 
-  const blob = await put(finalPath, file, {
+  const blob = await put(finalPath, checked.buffer, {
     access: "public",
-    contentType: file.type,
+    contentType: checked.mime,
     addRandomSuffix: false,
   });
 
-  return blob; // { url, pathname, ... }
+  return blob;
 }
 
 export async function uploadToBlobWithSlug(file: File, slug: string) {
-  const base = `products/${slug}`;
+  const safeSlug = slug.replace(/[^a-z0-9-]/gi, "");
+  const base = `products/${safeSlug}`;
   return uploadToBlob(file, base);
 }

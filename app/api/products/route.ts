@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { products as fallbackProducts } from '@/data/products';
 import { revalidateTag } from 'next/cache';
+import { requireAdmin } from '@/lib/security/adminAuth';
 
 export const revalidate = 3600;
 
@@ -89,8 +90,12 @@ export async function GET(req: Request) {
   }
 }
 
-// Example targeted revalidation endpoint could call revalidateTag('products')
 export async function POST() {
+  try {
+    await requireAdmin();
+  } catch {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     revalidateTag('products');
     return NextResponse.json({ revalidated: true });

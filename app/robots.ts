@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/admin/', '/api/', '/catalogue-print/'], // Block crawlers from backend/auth/print routes
+      disallow: ['/api/', '/catalogue-print/'],
     },
     sitemap: `${baseUrl}/sitemap.xml`,
   };

@@ -8,6 +8,10 @@ import GallerySection from '@/components/home/GallerySection';
 import CustomersSection from '@/components/home/CustomersSection';
 import ContactSection from '@/components/home/ContactSection';
 import { getProducts, getGalleryImages } from '@/lib/data';
+import { getFolderImages } from '@/lib/images';
+import { customers as staticCustomers } from '@/data/customers';
+import { heroSlides } from '@/data/hero';
+import path from 'path';
 
 export const revalidate = 3600;
 
@@ -62,19 +66,43 @@ export default async function Home() {
     new Set(galleryImages.map((g: any) => g.category).filter(Boolean) as string[]),
   ).sort();
 
+  const customerFiles = getFolderImages('customers');
+  const customerLogos =
+    customerFiles.length > 0
+      ? customerFiles.map((img) => {
+          const filename = path.basename(img);
+          let name = filename.substring(0, filename.lastIndexOf('.'));
+          name = name
+            .replace(/[-_]logo/gi, '')
+            .replace(/[-_]squarelogo.*/gi, '')
+            .replace(/[-_]\d+$/g, '')
+            .replace(/[-_]+/g, ' ')
+            .trim();
+          const formatted = name
+            ? name
+                .split(' ')
+                .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+                .join(' ')
+            : 'Customer';
+          return { name: formatted, url: img };
+        })
+      : staticCustomers
+          .filter((c) => c.isVisible)
+          .map((c) => ({ name: c.name, url: c.logoUrl }));
+
   return (
     <>
-      {/* Server-rendered H1 for SEO / Bingbot — Hero H1 is client-fetched, so crawler would see no H1 without this */}
+      {/* Server-rendered H1 for SEO / Bingbot — Hero H1 is SSR-ready as well */}
       <h1 className="sr-only">
         Vyankatesh Engineering — Precision Die Casting Tooling Manufacturer, Waluj MIDC — Core Pins, Jet Cool Pins, Inserts, Dies &amp; Shot Sleeves | 20+ Years, 100% Inspected
       </h1>
-      <Hero />
+      <Hero initialSlides={heroSlides} />
       <CompanySection />
       <FacilitiesSection />
       <CapabilitiesSection />
       <ProductsSection products={products as any} />
       <GallerySection images={galleryImages as any} categories={galleryCategories} />
-      <CustomersSection />
+      <CustomersSection initialLogos={customerLogos} />
       <ContactSection />
     </>
   );

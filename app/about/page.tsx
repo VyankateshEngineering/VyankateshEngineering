@@ -197,7 +197,7 @@ export default function AboutPage() {
           <h2 className={styles.sectionHeading} id="story-heading">
             Built in Die Casting Country
           </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) minmax(0,1fr)', gap: 'var(--space-12)', alignItems: 'center' }}>
+          <div className={styles.splitGrid}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
               <p className={styles.sectionBody} style={{ maxWidth: 'none' }}>
                 Vyankatesh Engineering was established in Waluj MIDC, Chhatrapati Sambhajinagar — one of
@@ -276,7 +276,7 @@ export default function AboutPage() {
       {/* ── Our Capabilities ── */}
       <section className={styles.section} aria-labelledby="capabilities-heading">
         <div className="container">
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 'var(--space-16)', alignItems: 'start' }}>
+          <div className={styles.splitGrid} style={{ alignItems: 'start' }}>
             <div>
               <p className={styles.sectionLabel}>What We Do</p>
               <h2 className={styles.sectionHeading} id="capabilities-heading">
@@ -312,7 +312,7 @@ export default function AboutPage() {
           <h2 className={styles.sectionHeading} id="location-heading">
             Waluj MIDC Manufacturing Facility
           </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) minmax(0,1fr)', gap: 'var(--space-12)', alignItems: 'start' }}>
+          <div className={styles.splitGrid} style={{ alignItems: 'start' }}>
             <p className={styles.sectionBody} style={{ maxWidth: 'none' }}>
               Our manufacturing plant is located in Waluj MIDC — the designated industrial zone of
               Chhatrapati Sambhajinagar (formerly Aurangabad), Maharashtra. The facility houses our

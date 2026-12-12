@@ -1,8 +1,17 @@
 import { serverEnv } from '@/lib/validations/env';
 
 export async function verifyCaptcha(token: string): Promise<boolean> {
-  if (!serverEnv.RECAPTCHA_SECRET_KEY || process.env.NODE_ENV !== 'production') {
+  if (process.env.NODE_ENV !== 'production') {
     return true;
+  }
+
+  if (!serverEnv.RECAPTCHA_SECRET_KEY) {
+    console.error('[Captcha] RECAPTCHA_SECRET_KEY missing in production — failing closed.');
+    return false;
+  }
+
+  if (!token || token === 'dev-bypass') {
+    return false;
   }
 
   try {
@@ -19,13 +28,15 @@ export async function verifyCaptcha(token: string): Promise<boolean> {
 
     const data = await response.json();
 
-    if (data.success && data.score >= 0.5) {
+    const actionOk = !data.action || data.action === 'submit_inquiry';
+    if (data.success && (data.score ?? 0) >= 0.5 && actionOk) {
       return true;
     }
 
     console.warn('[Captcha] Verification failed:', {
       success: data.success,
       score: data.score,
+      action: data.action,
       errorCodes: data['error-codes'],
     });
     return false;

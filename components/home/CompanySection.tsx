@@ -75,6 +75,7 @@ export default function CompanySection() {
                 src="/company/main.png"
                 alt="Precision Engineering Facility"
                 fill
+                quality={75}
                 className={styles.image}
                 sizes="(max-width: 640px) 90vw, (max-width: 1024px) 85vw, 42vw"
                 loading="lazy"
@@ -86,6 +87,7 @@ export default function CompanySection() {
                   src="/company/sub.png"
                   alt="Tooling Components"
                   fill
+                  quality={75}
                   className={styles.image}
                   sizes="(max-width: 640px) 200px, 320px"
                   loading="lazy"

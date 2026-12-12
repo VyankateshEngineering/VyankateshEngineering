@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ChevronRight, Home } from 'lucide-react';
+import { escapeJsonLd } from '@/lib/security/sanitize';
 import styles from './Breadcrumb.module.css';
 
 interface BreadcrumbItem {
@@ -30,7 +31,7 @@ export default function Breadcrumb({ items, theme = 'dark' }: BreadcrumbProps) {
     <nav aria-label="Breadcrumb" className={`${styles.nav} ${theme === 'light' ? styles.light : styles.dark}`}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: escapeJsonLd(jsonLd) }}
       />
       <ol className={styles.list}>
         {allItems.map((item, i) => {

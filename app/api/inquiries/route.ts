@@ -4,19 +4,12 @@ import { z } from 'zod';
 import { serverEnv } from '@/lib/validations/env';
 import { settings } from '@/data/settings';
 import { verifyCaptcha } from '@/lib/security/captcha';
-import { sanitizeInput } from '@/lib/security/sanitize';
+import { sanitizeInput, stripHeaderInjection } from '@/lib/security/sanitize';
 import { rateLimit } from '@/lib/security/rateLimiter';
+import { validateUploadedFile } from '@/lib/security/fileValidation';
+import { recordAuditEvent } from '@/lib/security/auditLog';
 
 /* ── Constants ── */
-
-const ALLOWED_MIME_TYPES = new Set([
-  'application/pdf',
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'application/zip',
-  'application/x-zip-compressed',
-]);
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 const DEDUP_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
@@ -103,7 +96,24 @@ export async function POST(req: Request) {
       return jsonError('Invalid form data.', 400);
     }
 
-    // 3. Extract and trim values
+    // 3. Extract and trim values + honeypot check
+    const honeypot = String(formData.get('website') ?? '').trim();
+    if (honeypot.length > 0) {
+      await recordAuditEvent({
+        action: 'INQUIRY_HONEYPOT_TRAP',
+        actor: 'anonymous',
+        ip,
+        userAgent: req.headers.get('user-agent') || 'unknown',
+        status: 'blocked',
+        severity: 'warn',
+        details: 'Bot filled hidden honeypot field on inquiry form',
+      });
+      return NextResponse.json(
+        { success: true, message: 'Inquiry processed successfully' },
+        { status: 201 },
+      );
+    }
+
     const rawName = String(formData.get('name') ?? '').trim();
     const rawEmail = String(formData.get('email') ?? '').trim().toLowerCase();
     const rawCompanyName = String(formData.get('companyName') ?? '').trim();
@@ -141,11 +151,11 @@ export async function POST(req: Request) {
       return jsonError('CAPTCHA verification failed. Please try again.', 403);
     }
 
-    // 7. Sanitize all inputs
-    const cleanName = sanitizeInput(rawName);
-    const cleanEmail = sanitizeInput(rawEmail);
-    const cleanCompanyName = rawCompanyName ? sanitizeInput(rawCompanyName) : '';
-    const cleanRequirement = sanitizeInput(rawRequirement);
+    // 7. Sanitize all inputs & prevent header injection
+    const cleanName = stripHeaderInjection(sanitizeInput(rawName));
+    const cleanEmail = stripHeaderInjection(sanitizeInput(rawEmail));
+    const cleanCompanyName = rawCompanyName ? stripHeaderInjection(sanitizeInput(rawCompanyName)) : '';
+    const cleanRequirement = stripHeaderInjection(sanitizeInput(rawRequirement));
     const cleanMessage = sanitizeInput(rawMessage);
 
     // 8. Deduplication check
@@ -159,25 +169,19 @@ export async function POST(req: Request) {
       );
     }
 
-    // 9. Process file attachment
+    // 9. Process file attachment with magic-byte validation
     const file = formData.get('file') as File | null;
     const attachments: Array<{ filename: string; content: Buffer }> = [];
 
     if (file && file.size > 0) {
-      if (file.size > MAX_FILE_SIZE) {
-        return jsonError('File size exceeds the 5 MB limit.', 400);
-      }
-      if (!ALLOWED_MIME_TYPES.has(file.type)) {
-        return jsonError(
-          'Unsupported file type. Only PDF, JPG, PNG, WEBP, and ZIP are allowed.',
-          400,
-        );
+      const checked = await validateUploadedFile(file, 'inquiry_attachment', MAX_FILE_SIZE);
+      if (!checked.valid) {
+        return jsonError(checked.error, 400);
       }
 
-      const buffer = Buffer.from(await file.arrayBuffer());
       attachments.push({
         filename: sanitizeFilename(file.name),
-        content: buffer,
+        content: checked.buffer,
       });
     }
 

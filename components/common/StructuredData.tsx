@@ -1,8 +1,10 @@
-export default function StructuredData({ data }: { data: any }) {
+import { escapeJsonLd } from '@/lib/security/sanitize';
+
+export default function StructuredData({ data }: { data: unknown }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: escapeJsonLd(data) }}
     />
   );
 }

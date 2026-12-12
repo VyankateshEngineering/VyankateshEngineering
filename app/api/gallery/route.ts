@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { galleryItems as fallbackGallery } from '@/data/gallery';
 import { revalidateTag } from 'next/cache';
+import { requireAdmin } from '@/lib/security/adminAuth';
 
 export const revalidate = 3600;
 
@@ -64,6 +65,11 @@ export async function GET(req: Request) {
 }
 
 export async function POST() {
+  try {
+    await requireAdmin();
+  } catch {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     revalidateTag('gallery');
     return NextResponse.json({ revalidated: true });

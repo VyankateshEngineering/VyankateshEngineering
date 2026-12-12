@@ -150,8 +150,9 @@ export default function ImageGallery({ images, categories }: ImageGalleryProps) 
                   src={img.url}
                   alt={img.alt || ''}
                   fill
+                  quality={75}
                   className={styles.image}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  sizes="(max-width: 640px) 95vw, (max-width: 1024px) 48vw, 360px"
                   loading="lazy"
                 />
                 <div className={styles.imageOverlay}>

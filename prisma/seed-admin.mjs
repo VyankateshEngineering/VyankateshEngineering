@@ -4,9 +4,20 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  const email = "admin@vyankateshengg.com";
-  const password = "admin123";
-  const rounds = 10;
+  const email = (process.env.ADMIN_EMAIL || "").toLowerCase().trim();
+  const password = process.env.ADMIN_PASSWORD || "";
+  const rounds = 12;
+
+  if (!email || !password) {
+    throw new Error(
+      "ADMIN_EMAIL and ADMIN_PASSWORD environment variables are required to seed an operator account."
+    );
+  }
+  if (password.length < 12 || password === "admin123") {
+    throw new Error(
+      "ADMIN_PASSWORD must be at least 12 characters and must not be a weak default."
+    );
+  }
 
   const passwordHash = await bcrypt.hash(password, rounds);
 
@@ -23,15 +34,12 @@ async function main() {
     },
   });
 
-  console.log(`Seeded admin user: ${user.email} (id: ${user.id})`);
-  // Verify hash round check (optional)
-  const verify = await bcrypt.compare(password, user.passwordHash);
-  console.log(`Password verification: ${verify ? "OK" : "FAIL"} (rounds=${rounds})`);
+  console.log(`Seeded operator user: ${user.email} (id: ${user.id})`);
 }
 
 main()
   .catch((e) => {
-    console.error(e);
+    console.error(e instanceof Error ? e.message : e);
     process.exit(1);
   })
   .finally(async () => {

@@ -64,6 +64,7 @@ export default function FacilitiesSection() {
                     src={fac.image}
                     alt={fac.title}
                     fill
+                    quality={75}
                     className={styles.image}
                     sizes="(max-width: 640px) 85vw, (max-width: 1024px) 50vw, 25vw"
                     loading="lazy"

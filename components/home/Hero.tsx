@@ -4,56 +4,23 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LinkButton } from '@/components/ui/Button';
-import { ArrowRight, MessageSquare, ChevronDown, Loader2, FileDown } from 'lucide-react';
+import { ArrowRight, ChevronDown, FileDown } from 'lucide-react';
+import { heroSlides, type HeroSlide } from '@/data/hero';
 import styles from './Hero.module.css';
 
-interface Slide {
-  id: string;
-  imageUrl: string;
-  title: string;
-  subtitle: string | null;
-  ctaText: string | null;
-  ctaLink: string | null;
-  isVisible: boolean;
+interface HeroProps {
+  initialSlides?: HeroSlide[];
 }
 
-const FALLBACK_SLIDE = {
-  id: 'fallback',
-  imageUrl: 'data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%221920%22%20height%3D%221080%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3Cpattern%20id%3D%22grid%22%20width%3D%2240%22%20height%3D%2240%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M%2040%200%20L%200%200%200%2040%22%20fill%3D%22none%22%20stroke%3D%22%232a3241%22%20stroke-width%3D%221%22%2F%3E%3C%2Fpattern%20%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%23111827%22%2F%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22url(%23grid)%22%2F%3E%3C%2Fsvg%3E',
-  title: 'Precision Engineering & Tooling Solutions',
-  subtitle: 'Manufacturing high quality dies, inserts, core pins and critical engineering components for global industries.',
-  ctaText: 'View Products',
-  ctaLink: '/parts-gallery',
-  isVisible: true
-};
+export default function Hero({ initialSlides }: HeroProps) {
+  const defaultSlides = (initialSlides && initialSlides.length > 0
+    ? initialSlides
+    : heroSlides
+  ).filter((s) => s.isVisible);
 
-export default function Hero() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [slides, setSlides] = useState<Slide[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [slides] = useState<HeroSlide[]>(defaultSlides);
 
-  useEffect(() => {
-    async function fetchSlides() {
-      try {
-        const res = await fetch('/api/slides');
-        if (res.ok) {
-          const data = await res.json();
-          const visibleSlides = data.slides.filter((s: Slide) => s.isVisible);
-          setSlides(visibleSlides.length > 0 ? visibleSlides : [FALLBACK_SLIDE]);
-        } else {
-          setSlides([FALLBACK_SLIDE]);
-        }
-      } catch (error) {
-        console.error("Failed to fetch slides", error);
-        setSlides([FALLBACK_SLIDE]);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchSlides();
-  }, []);
-
-  // Auto-slide every 6 seconds
   useEffect(() => {
     if (slides.length <= 1) return;
     const timer = setInterval(() => {
@@ -62,27 +29,19 @@ export default function Hero() {
     return () => clearInterval(timer);
   }, [slides.length]);
 
-  if (loading) {
-    return (
-      <section id="hero" className={styles.hero} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--neutral-900)' }}>
-        <Loader2 className="animate-spin text-primary" size={48} />
-      </section>
-    );
-  }
-
-  const currentSlide = slides[currentIndex];
+  const currentSlide = slides[currentIndex] ?? heroSlides[0];
 
   return (
     <section id="hero" className={styles.hero} aria-label="Hero Section">
       {/* ── Background Image Slider ── */}
       <div className={styles.sliderContainer}>
-        <AnimatePresence mode="popLayout">
+        <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={currentSlide.id}
-            initial={{ opacity: 0, scale: 1.05 }}
+            initial={{ opacity: 0, scale: 1.03 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 1.8, ease: 'easeInOut' }}
+            transition={{ duration: 0.9, ease: 'easeInOut' }}
             className={styles.imageWrapper}
           >
             <Image
@@ -90,11 +49,11 @@ export default function Hero() {
               alt={currentSlide.title}
               fill
               priority
-              quality={85}
+              fetchPriority="high"
+              quality={80}
               className={styles.image}
               sizes="100vw"
             />
-            {/* Dark overlay for text readability */}
             <div className={styles.overlay} />
           </motion.div>
         </AnimatePresence>
@@ -105,22 +64,20 @@ export default function Hero() {
         <div className={styles.content}>
           <motion.div
             key={`title-${currentSlide.id}`}
-            initial={{ opacity: 0, y: 30 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
+            transition={{ duration: 0.45, ease: [0.25, 0.1, 0.25, 1] }}
           >
             <span className={styles.badge}>Vyankatesh Engineering</span>
-            <h1 className="display-lg">
-              {currentSlide.title}
-            </h1>
+            <h1 className="display-lg">{currentSlide.title}</h1>
           </motion.div>
 
           <motion.p
             key={`sub-${currentSlide.id}`}
             className={styles.subtitle}
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
+            transition={{ duration: 0.45, ease: [0.25, 0.1, 0.25, 1] }}
           >
             {currentSlide.subtitle}
           </motion.p>
@@ -128,21 +85,32 @@ export default function Hero() {
           <motion.div
             key={`action-${currentSlide.id}`}
             className={styles.actions}
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+            transition={{ duration: 0.45, ease: [0.25, 0.1, 0.25, 1] }}
           >
-            <LinkButton href={currentSlide.ctaLink?.replace('/parts-gallery', '#gallery') || '#gallery'} size="xl" icon={<ArrowRight size={18} />} iconPosition="right">
+            <LinkButton
+              href={currentSlide.ctaLink?.replace('/parts-gallery', '#gallery') || '#gallery'}
+              size="xl"
+              icon={<ArrowRight size={18} />}
+              iconPosition="right"
+            >
               {currentSlide.ctaText || 'View Products'}
             </LinkButton>
-            <LinkButton href="/Vyankatesh-Engineering-Catalogue-v1.0.pdf" variant="outline" size="xl" icon={<FileDown size={18} />} className={styles.outlineWhite}>
+            <LinkButton
+              href="/Vyankatesh-Engineering-Catalogue-v1.0.pdf"
+              variant="outline"
+              size="xl"
+              icon={<FileDown size={18} />}
+              className={styles.outlineWhite}
+            >
               Download Catalogue
             </LinkButton>
           </motion.div>
         </div>
       </div>
 
-      {/* ── Decorative HUD Elements (Blueprint Feel) ── */}
+      {/* ── Decorative HUD Elements ── */}
       <div className={styles.hudTopLeft}>
         <div className={styles.hudCrosshair} />
         <span>COORD-X: 142.11</span>
@@ -159,12 +127,7 @@ export default function Hero() {
       </div>
 
       {/* ── Scroll Indicator ── */}
-      <motion.div
-        className={styles.scrollIndicator}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: 1.2 }}
-      >
+      <div className={styles.scrollIndicator}>
         <span className={styles.scrollText}>Scroll to explore</span>
         <motion.div
           animate={{ y: [0, 8, 0] }}
@@ -172,7 +135,7 @@ export default function Hero() {
         >
           <ChevronDown size={20} className={styles.scrollIcon} />
         </motion.div>
-      </motion.div>
+      </div>
 
       {/* ── Slider Progress Indicators ── */}
       {slides.length > 1 && (

@@ -78,8 +78,9 @@ export default function GalleryPageClient({ items, categories }: Props) {
               src={item.url}
               alt={item.alt}
               fill
+              quality={75}
               className="object-cover"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              sizes="(max-width: 640px) 95vw, (max-width: 1024px) 48vw, 340px"
               loading="lazy"
             />
             {/* Hover overlay */}
