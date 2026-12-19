@@ -6,7 +6,8 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "keep_vars": true,
   "vars": {
-    "NEXT_PUBLIC_SITE_URL": "https://www.vyankateshengg.com"
+    "NEXT_PUBLIC_SITE_URL": "https://www.vyankateshengg.com",
+    "NEXT_PUBLIC_GA_MEASUREMENT_ID": "G-W5D9HGXPSV"
   },
   "assets": {
     "directory": ".open-next/assets",
