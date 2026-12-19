@@ -435,16 +435,45 @@ function buildOrderParam(model: ModelName, orderBy?: Row | Row[]): string | null
   return parts.length ? parts.join(",") : null;
 }
 
-function buildSelectParam(model: ModelName, select?: Row): string {
-  if (!select) return "*";
+function extractSelectAndRelations(
+  model: ModelName,
+  select?: Row,
+  include?: Row,
+): { selectStr: string; mergedInclude?: Row } {
   const def = MODELS[model];
-  const cols: string[] = [];
-  for (const [k, enabled] of Object.entries(select)) {
-    if (!enabled) continue;
-    const col = def.fields[k];
-    if (col) cols.push(col);
+  const mergedInclude: Row = { ...(include ?? {}) };
+  let hasExtraInclude = Boolean(include && Object.keys(include).length > 0);
+
+  if (!select) {
+    return {
+      selectStr: "*",
+      mergedInclude: hasExtraInclude ? mergedInclude : undefined,
+    };
   }
-  return cols.length ? cols.join(",") : "*";
+
+  const cols = new Set<string>();
+  for (const [k, spec] of Object.entries(select)) {
+    if (!spec) continue;
+    const col = def.fields[k];
+    if (col) {
+      cols.add(col);
+      continue;
+    }
+    if (k === "_count" || def.relations[k]) {
+      mergedInclude[k] = spec;
+      hasExtraInclude = true;
+      const rel = def.relations[k];
+      if (rel) {
+        const localCol = def.fields[rel.localField];
+        if (localCol) cols.add(localCol);
+      }
+    }
+  }
+
+  return {
+    selectStr: cols.size ? Array.from(cols).join(",") : "*",
+    mergedInclude: hasExtraInclude ? mergedInclude : undefined,
+  };
 }
 
 async function resolveRelations(
@@ -571,7 +600,12 @@ async function restFindMany(model: ModelName, args: Row = {}): Promise<Row[]> {
   const { empty, params } = await buildFilterParams(model, args.where as Row | undefined);
   if (empty) return [];
 
-  params.set("select", buildSelectParam(model, args.select as Row | undefined));
+  const { selectStr, mergedInclude } = extractSelectAndRelations(
+    model,
+    args.select as Row | undefined,
+    args.include as Row | undefined,
+  );
+  params.set("select", selectStr);
   const order = buildOrderParam(model, args.orderBy as Row | Row[] | undefined);
   if (order) params.set("order", order);
   if (typeof args.skip === "number" && args.skip > 0) params.set("offset", String(args.skip));
@@ -580,7 +614,7 @@ async function restFindMany(model: ModelName, args: Row = {}): Promise<Row[]> {
   const res = await restFetch(`${def.table}?${params.toString()}`, { method: "GET" });
   const rawRows = (await res.json()) as Row[];
   const rows = Array.isArray(rawRows) ? rawRows.map((r) => fromDbRow(model, r)) : [];
-  return resolveRelations(model, rows, args.include as Row | undefined);
+  return resolveRelations(model, rows, mergedInclude);
 }
 
 async function restCount(model: ModelName, args: Row = {}): Promise<number> {

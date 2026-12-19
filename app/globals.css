@@ -586,3 +586,41 @@ p, .body-lg { font-size: var(--text-lg); line-height: 1.7; color: var(--color-te
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
+
+.skip-to-content {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 10000;
+  background: var(--neutral-900);
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 2px solid var(--primary-500);
+  transition: top 0.15s ease;
+}
+
+.skip-to-content:focus {
+  top: 14px;
+}
+
+/* Public site image copy / drag / long-press save protection (clicks still pass to cards/lightboxes) */
+.ve-public-shell img,
+.ve-public-shell picture,
+.ve-public-shell [data-protected-image="true"] img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-drag: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ve-public-shell [data-protected-image="true"] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}

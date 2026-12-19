@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Mail, MapPin, ArrowRight } from 'lucide-react';
 import { settings } from '@/data/settings';
+import FooterCookieTrigger from './FooterCookieTrigger';
 import styles from './Footer.module.css';
 
 // Quick links — absolute paths so they work from any sub-page
@@ -179,11 +180,11 @@ export default function Footer() {
             <p className={styles.footerCopy}>
               &copy; {year} Vyankatesh Engineering, Waluj MIDC, Chhatrapati Sambhajinagar. All rights reserved.
             </p>
-            <div style={{ display: 'flex', gap: 'var(--space-6)', flexWrap: 'wrap' }}>
-              <Link href="/about" className={styles.footerLink} style={{ fontSize: 'var(--text-xs)' }}>About</Link>
-              <Link href="/quality" className={styles.footerLink} style={{ fontSize: 'var(--text-xs)' }}>Quality</Link>
-              <Link href="/catalogue" className={styles.footerLink} style={{ fontSize: 'var(--text-xs)' }}>Catalogue</Link>
-              <Link href="/#contact" className={styles.footerLink} style={{ fontSize: 'var(--text-xs)' }}>Contact</Link>
+            <div style={{ display: 'flex', gap: 'var(--space-6)', flexWrap: 'wrap', alignItems: 'center' }}>
+              <Link href="/privacy-policy" className={styles.footerLink} style={{ fontSize: 'var(--text-xs)' }}>Privacy Policy</Link>
+              <Link href="/terms-of-service" className={styles.footerLink} style={{ fontSize: 'var(--text-xs)' }}>Terms of Service</Link>
+              <Link href="/cookie-policy" className={styles.footerLink} style={{ fontSize: 'var(--text-xs)' }}>Cookie Policy</Link>
+              <FooterCookieTrigger className={styles.footerLink} />
             </div>
           </div>
         </div>

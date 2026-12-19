@@ -99,6 +99,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly',
       priority: 0.8,
     },
+    {
+      url: `${baseUrl}/privacy-policy`,
+      lastModified: currentTimestamp,
+      changeFrequency: 'yearly',
+      priority: 0.4,
+    },
+    {
+      url: `${baseUrl}/terms-of-service`,
+      lastModified: currentTimestamp,
+      changeFrequency: 'yearly',
+      priority: 0.4,
+    },
+    {
+      url: `${baseUrl}/cookie-policy`,
+      lastModified: currentTimestamp,
+      changeFrequency: 'yearly',
+      priority: 0.4,
+    },
   ];
 
   const productUrls: MetadataRoute.Sitemap = publishedProducts.map((product) => ({

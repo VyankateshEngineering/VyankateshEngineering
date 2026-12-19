@@ -10,9 +10,10 @@ export const viewport: Viewport = {
 import './globals.css';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
+import CookieConsent from '@/components/common/CookieConsent';
+import ConsentAwareAnalytics from '@/components/common/ConsentAwareAnalytics';
+import ImageProtection from '@/components/common/ImageProtection';
 import { settings } from '@/data/settings';
-import { GoogleAnalytics } from '@next/third-parties/google';
-import Script from 'next/script';
 import { escapeJsonLd } from '@/lib/security/sanitize';
 
 const inter = Inter({
@@ -210,23 +211,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {isAdmin ? (
           <>{children}</>
         ) : (
-          <>
+          <div className="ve-public-shell">
+            <a href="#main-content" className="skip-to-content">
+              Skip to main content
+            </a>
             <Header />
             <main id="main-content">{children}</main>
             <Footer />
-          </>
-        )}
-        {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
-          <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
-        )}
-        {(process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || 'yh8165u5ic') && (
-          <Script
-            id="ms-clarity"
-            strategy="afterInteractive"
-            dangerouslySetInnerHTML={{
-              __html: `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "${process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || 'yh8165u5ic'}");`,
-            }}
-          />
+            <CookieConsent />
+            <ImageProtection />
+            <ConsentAwareAnalytics
+              gaId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}
+              clarityId={process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || 'yh8165u5ic'}
+            />
+          </div>
         )}
         <script
           type="application/ld+json"

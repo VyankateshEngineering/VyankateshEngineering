@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Send, MapPin, Mail, Paperclip, Loader2, CheckCircle2 } from 'lucide-react';
+import Link from 'next/link';
 import SectionTitle from '@/components/ui/SectionTitle';
 import ScrollReveal from '@/components/common/ScrollReveal';
 import { Button } from '@/components/ui/Button';
@@ -193,10 +194,21 @@ export default function ContactSection() {
                   <CheckCircle2 size={48} className={styles.successIcon} />
                   <h4>Inquiry Sent Successfully!</h4>
                   <p>Thank you for reaching out. Our team will review your requirements.</p>
+                  <button
+                    type="button"
+                    className={styles.resetBtn}
+                    onClick={() => setSuccess(false)}
+                  >
+                    Send Another Inquiry
+                  </button>
                 </div>
               ) : (
                 <form className={styles.form} onSubmit={handleSubmit} onFocus={() => setFormFocused(true)} onClick={() => setFormFocused(true)}>
-                  {errorMsg && <div role="alert" aria-live="assertive"><p className="text-red-500 mb-4 text-sm bg-red-50 p-3 rounded">{errorMsg}</p></div>}
+                  {errorMsg && (
+                    <div role="alert" aria-live="assertive" className={styles.errorBanner}>
+                      {errorMsg}
+                    </div>
+                  )}
 
                   {/* Honeypot field invisible to human users */}
                   <div style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }} aria-hidden="true">
@@ -248,9 +260,28 @@ export default function ContactSection() {
                     </label>
                   </div>
 
+                  <label className={styles.consentCheck}>
+                    <input
+                      type="checkbox"
+                      name="privacyConsent"
+                      required
+                      aria-required="true"
+                      disabled={loading}
+                    />
+                    <span>
+                      I agree to the{' '}
+                      <Link href="/privacy-policy">Privacy Policy</Link> and{' '}
+                      <Link href="/terms-of-service">Terms of Service</Link> for processing my inquiry. *
+                    </span>
+                  </label>
+
                   {/* ReCAPTCHA UI Placeholder */}
                   <div className={styles.recaptchaWrap}>
-                    <p className={styles.recaptchaText}>This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy">Privacy Policy</a> and <a href="https://policies.google.com/terms">Terms of Service</a> apply.</p>
+                    <p className={styles.recaptchaText}>
+                      This site is protected by reCAPTCHA and the Google{' '}
+                      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and{' '}
+                      <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> apply.
+                    </p>
                   </div>
 
                   <Button type="submit" size="lg" fullWidth icon={loading ? <Loader2 className="animate-spin" size={18} /> : <Send size={18} />} iconPosition="right" loading={loading}>

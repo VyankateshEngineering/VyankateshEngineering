@@ -153,6 +153,59 @@
 
 .fileInput { display: none; }
 
+.errorBanner {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.5;
+  margin-bottom: var(--space-2);
+}
+
+.consentCheck {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--color-text-body);
+  cursor: pointer;
+}
+
+.consentCheck input {
+  margin-top: 2px;
+  accent-color: var(--primary-500);
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.consentCheck a {
+  color: var(--primary-600);
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.resetBtn {
+  margin-top: var(--space-2);
+  background: var(--neutral-900);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 10px 18px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.resetBtn:hover {
+  background: var(--primary-600);
+}
+
 /* reCAPTCHA Info */
 .recaptchaWrap { margin-top: var(--space-2); }
 .recaptchaText {
