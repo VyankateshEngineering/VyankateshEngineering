@@ -3,8 +3,7 @@
 import { prisma } from "@/lib/db";
 import { z } from "zod";
 import { revalidateTag, revalidatePath } from "next/cache";
-import { del } from "@vercel/blob";
-import { uploadToBlob } from "@/lib/blob";
+import { deleteFromBlob as del, uploadToBlob } from "@/lib/blob";
 import { requireAdmin } from "@/lib/security/adminAuth";
 import { recordAuditEvent } from "@/lib/security/auditLog";
 import { isSafeHttpUrl } from "@/lib/security/sanitize";

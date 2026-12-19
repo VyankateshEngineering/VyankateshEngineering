@@ -121,14 +121,14 @@ export default function SettingsClient({
         </div>
 
         <div className="vp-card">
-          <div className="vp-stat-label">Media Blob Storage</div>
+          <div className="vp-stat-label">Media Storage</div>
           <div style={{ marginTop: 8 }}>
             <span className={`vp-badge ${integrations.blobStorage ? "vp-badge-green" : "vp-badge-amber"}`}>
-              {integrations.blobStorage ? "Configured" : "Local Fallback"}
+              {integrations.blobStorage ? "Supabase Storage Active" : "Not Configured"}
             </span>
           </div>
           <p className="vp-help" style={{ marginTop: 8 }}>
-            Server-only upload token
+            Supabase public media bucket
           </p>
         </div>
       </div>

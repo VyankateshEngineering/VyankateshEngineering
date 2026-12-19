@@ -1,13 +1,13 @@
 /** @type {import('next').NextConfig} */
 const isProd = process.env.NODE_ENV === 'production';
-const isHttpsDeploy = isProd && (process.env.VERCEL === '1' || (process.env.NEXT_PUBLIC_SITE_URL ?? '').startsWith('https://'));
+const isHttpsDeploy = isProd && (process.env.NEXT_PUBLIC_SITE_URL ?? '').startsWith('https://');
 
 const cspDirectives = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://*.clarity.ms https://www.bing.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://res.cloudinary.com https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com https://maps.googleapis.com https://maps.gstatic.com https://streetviewpixels-pa.googleapis.com https://www.google-analytics.com https://www.googletagmanager.com https://*.clarity.ms https://www.bing.com",
+  "img-src 'self' data: blob: https://res.cloudinary.com https://*.supabase.co https://maps.googleapis.com https://maps.gstatic.com https://streetviewpixels-pa.googleapis.com https://www.google-analytics.com https://www.googletagmanager.com https://*.clarity.ms https://www.bing.com",
   "connect-src 'self' https://www.google.com https://www.gstatic.com https://maps.googleapis.com https://maps.gstatic.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://region1.google-analytics.com https://*.clarity.ms https://www.clarity.ms https://www.bing.com https://api.indexnow.org",
   "frame-src https://www.google.com https://maps.google.com https://www.bing.com",
   "base-uri 'self'",
@@ -63,13 +63,8 @@ const nextConfig = {
       },
       {
         protocol: 'https',
-        hostname: '*.public.blob.vercel-storage.com',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: '*.blob.vercel-storage.com',
-        pathname: '/**',
+        hostname: '*.supabase.co',
+        pathname: '/storage/v1/object/public/**',
       },
     ],
     deviceSizes: [640, 1280],

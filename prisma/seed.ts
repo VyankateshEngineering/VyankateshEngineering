@@ -2,17 +2,17 @@
  * Vyankatesh Engineering — Main seed script
  * Migrates hardcoded data (data/products.ts, data/gallery.ts, data/settings.ts)
  * + public/products/* + public/gallery/* into Supabase (via Prisma)
- * and Vercel Blob (via @vercel/blob put).
+ * and Supabase Storage.
  *
  * - Preserves every product slug and category slug (upsert by slug)
- * - Paths in Blob: products/{slug}/{filename} and gallery/{filename}
- * - Preserves original filenames where possible; DB stores blob URLs
- * - If BLOB_READ_WRITE_TOKEN not set (local without), fallback to local /products/... URLs
- *   so build without Blob still works.
+ * - Paths in Supabase Storage: products/{slug}/{filename} and gallery/{filename}
+ * - Preserves original filenames where possible; DB stores public URLs
+ * - If Supabase Storage credentials are not set, fallback to local /products/... URLs
+ *   so build without remote storage still works.
  * - Creates Category first, then Product + ProductImage + ProductFAQ, GalleryImage, CompanyProfile
  * - Idempotent: upsert by slug for Category/Product; delete+create for images/FAQs; gallery delete+create
  * - Uses prisma from lib/db.ts (server-only)
- * - BLOB_READ_WRITE_TOKEN is server-only, never exposed to client
+ * - SUPABASE_SERVICE_ROLE_KEY is server-only, never exposed to client
  *
  * Run: npx tsx prisma/seed.ts  (or prisma db seed if package.json prisma.seed configured)
  * Verify: npx tsc --noEmit
@@ -20,7 +20,6 @@
 
 import fs from "fs";
 import path from "path";
-import { put } from "@vercel/blob";
 import { prisma } from "../lib/db";
 import { products } from "../data/products";
 import { galleryItems } from "../data/gallery";
@@ -68,12 +67,12 @@ async function uploadToBlobIfConfigured(
   blobPathname: string,
   cache: Map<string, string>,
 ): Promise<string | null> {
-  // server-only guard: BLOB_READ_WRITE_TOKEN must be server env, never NEXT_PUBLIC
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token) {
+  const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/+$/, "");
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+  const bucket = process.env.SUPABASE_STORAGE_BUCKET?.trim() || "media";
+  if (!supabaseUrl || !serviceKey) {
     return null;
   }
-  // reuse cached upload for same source file -> avoid duplicate puts
   if (cache.has(localFilePath)) {
     return cache.get(localFilePath)!;
   }
@@ -84,24 +83,37 @@ async function uploadToBlobIfConfigured(
   try {
     const buffer = fs.readFileSync(localFilePath);
     if (buffer.length > 5 * 1024 * 1024) {
-      console.warn(`[seed] file >5MB, skipping blob upload (fallback local): ${localFilePath} (${buffer.length} bytes)`);
+      console.warn(`[seed] file >5MB, skipping storage upload (fallback local): ${localFilePath} (${buffer.length} bytes)`);
       return null;
     }
     const mime = getMimeType(localFilePath);
-    // @vercel/blob put — token is read from env server-side automatically (server-only)
-    const blob = await put(blobPathname, buffer, {
-      access: "public",
-      contentType: mime,
-      addRandomSuffix: false,
-    });
-    cache.set(localFilePath, blob.url);
-    // also cache by blobPathname for gallery dedup where same filename but different source -> keep first
-    // but we key by localFilePath, so different source with same blob pathname will still upload separately;
-    // to avoid overwrite, caller should ensure unique blobPathname or accept last-write-wins.
-    console.log(`[seed] uploaded ${path.basename(localFilePath)} -> ${blob.url} (${blobPathname})`);
-    return blob.url;
+    const encodedPath = blobPathname
+      .replace(/^\/+/, "")
+      .split("/")
+      .map((s) => encodeURIComponent(s))
+      .join("/");
+    const res = await fetch(
+      `${supabaseUrl}/storage/v1/object/${encodeURIComponent(bucket)}/${encodedPath}`,
+      {
+        method: "POST",
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          "Content-Type": mime,
+          "x-upsert": "true",
+        },
+        body: new Uint8Array(buffer),
+      },
+    );
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const publicUrl = `${supabaseUrl}/storage/v1/object/public/${encodeURIComponent(bucket)}/${encodedPath}`;
+    cache.set(localFilePath, publicUrl);
+    console.log(`[seed] uploaded ${path.basename(localFilePath)} -> ${publicUrl} (${blobPathname})`);
+    return publicUrl;
   } catch (err) {
-    console.warn(`[seed] blob upload failed for ${localFilePath} -> ${blobPathname}:`, (err as Error).message, "— fallback to local URL");
+    console.warn(`[seed] storage upload failed for ${localFilePath} -> ${blobPathname}:`, (err as Error).message, "— fallback to local URL");
     return null;
   }
 }
@@ -129,8 +141,8 @@ function extractGeoFromMapEmbed(url: string): { lat: number; lng: number } | nul
 
 async function main() {
   console.log("[seed] starting Vyankatesh Engineering seed");
-  const hasBlobToken = !!process.env.BLOB_READ_WRITE_TOKEN;
-  console.log(`[seed] BLOB_READ_WRITE_TOKEN: ${hasBlobToken ? "set (will upload to Vercel Blob)" : "not set (fallback to local /products/... URLs)"}`);
+  const hasStorageEnv = !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  console.log(`[seed] Supabase Storage: ${hasStorageEnv ? "configured (will upload to Supabase Storage)" : "not set (fallback to local /products/... URLs)"}`);
   console.log(`[seed] source counts: products=${products.length}, gallery=${galleryItems.length}`);
 
   const uploadCache = new Map<string, string>();

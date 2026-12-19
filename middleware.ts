@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { auth } from "@/lib/auth";
+import NextAuth from "next-auth";
+import { authConfig } from "@/lib/auth.config";
 import {
   getPublicPortalPrefix,
   INTERNAL_PORTAL_PREFIX,
   isDecoyProbePath,
 } from "@/lib/admin-config";
+
+const { auth } = NextAuth(authConfig);
 
 interface RateLimitRecord {
   count: number;

@@ -44,33 +44,32 @@ export async function changeAdminPassword(input: {
     const { prisma } = await import("@/lib/db");
     const count = await prisma.user.count();
     if (count > 0) {
-      dbHasUsers = true;
       const user = await prisma.user.findUnique({
         where: { email: admin.email.toLowerCase() },
       });
-      if (!user || !user.passwordHash) {
-        throw new Error("Operator account record not found.");
-      }
-      const valid = await bcrypt.compare(parsed.currentPassword, user.passwordHash);
-      if (!valid) {
-        await recordAuditEvent({
-          action: "PASSWORD_CHANGE_FAILED",
-          actor: admin.email,
-          ip: admin.ip,
-          userAgent: admin.userAgent,
-          status: "failure",
-          severity: "warn",
-          details: "Incorrect current passphrase",
-        });
-        throw new Error("Current passphrase is incorrect.");
-      }
+      if (user && user.passwordHash) {
+        dbHasUsers = true;
+        const valid = await bcrypt.compare(parsed.currentPassword, user.passwordHash);
+        if (!valid) {
+          await recordAuditEvent({
+            action: "PASSWORD_CHANGE_FAILED",
+            actor: admin.email,
+            ip: admin.ip,
+            userAgent: admin.userAgent,
+            status: "failure",
+            severity: "warn",
+            details: "Incorrect current passphrase",
+          });
+          throw new Error("Current passphrase is incorrect.");
+        }
 
-      const newHash = await bcrypt.hash(parsed.newPassword, 12);
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { passwordHash: newHash },
-      });
-      dbUpdated = true;
+        const newHash = await bcrypt.hash(parsed.newPassword, 12);
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { passwordHash: newHash },
+        });
+        dbUpdated = true;
+      }
     }
   } catch (err) {
     if (dbHasUsers) {

@@ -3,9 +3,8 @@
 import { prisma } from "@/lib/db";
 import { z } from "zod";
 import { revalidateTag, revalidatePath } from "next/cache";
-import { del } from "@vercel/blob";
 import { randomUUID } from "crypto";
-import { uploadToBlob } from "@/lib/blob";
+import { deleteFromBlob as del, uploadToBlob } from "@/lib/blob";
 import { requireAdmin } from "@/lib/security/adminAuth";
 import { recordAuditEvent } from "@/lib/security/auditLog";
 import { getPublicPortalPrefix, INTERNAL_PORTAL_PREFIX } from "@/lib/admin-config";

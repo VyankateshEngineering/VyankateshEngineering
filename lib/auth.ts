@@ -1,13 +1,8 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import { authConfig } from "@/lib/auth.config";
 import { getPublicPortalPrefix } from "@/lib/admin-config";
-
-const portalPrefix = getPublicPortalPrefix();
-const useSecureCookies =
-  process.env.NODE_ENV === "production" &&
-  (process.env.VERCEL === "1" ||
-    (process.env.NEXT_PUBLIC_SITE_URL ?? "").startsWith("https://"));
 
 function extractClientMeta(req?: Request): { ip: string; userAgent: string } {
   if (!req?.headers) return { ip: "unknown", userAgent: "unknown" };
@@ -25,46 +20,7 @@ function sleep(ms: number): Promise<void> {
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  trustHost: true,
-  secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
-  session: {
-    strategy: "jwt",
-    maxAge: 8 * 60 * 60, // 8 hours — strict industry-grade admin session lifetime
-    updateAge: 60 * 60, // Refresh sliding window every hour
-  },
-  pages: {
-    signIn: `${portalPrefix}/login`,
-    error: `${portalPrefix}/login`,
-  },
-  cookies: {
-    sessionToken: {
-      name: `${useSecureCookies ? "__Secure-" : ""}authjs.session-token`,
-      options: {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: useSecureCookies,
-      },
-    },
-    callbackUrl: {
-      name: `${useSecureCookies ? "__Secure-" : ""}authjs.callback-url`,
-      options: {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: useSecureCookies,
-      },
-    },
-    csrfToken: {
-      name: `${useSecureCookies ? "__Host-" : ""}authjs.csrf-token`,
-      options: {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: useSecureCookies,
-      },
-    },
-  },
+  ...authConfig,
   providers: [
     Credentials({
       name: "Credentials",
@@ -141,8 +97,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           // Database unreachable or unmigrated — allow env fallback check below if configured
         }
 
-        // Secure env fallback ONLY when DB has no seeded User records
-        if (!authenticatedUser && dbUserCount === 0) {
+        // Secure env fallback when no matching DB user authenticated
+        if (!authenticatedUser) {
           const envEmail = process.env.ADMIN_EMAIL?.toLowerCase().trim();
           const envPasswordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
           const envPasswordPlain = process.env.ADMIN_PASSWORD;
@@ -154,6 +110,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 authenticatedUser = { id: "env-admin", email: envEmail, role: "admin" };
               }
             } else if (
+              dbUserCount === 0 &&
               envPasswordPlain &&
               envPasswordPlain.length >= 8 &&
               envPasswordPlain !== "admin123" &&
