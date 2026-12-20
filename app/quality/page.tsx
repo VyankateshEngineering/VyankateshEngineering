@@ -215,7 +215,7 @@ export default function QualityPage() {
           <h2 className={styles.sectionHeading} id="philosophy-heading">
             Quality Built Into the Process, Not Added At the End
           </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) minmax(0,1fr)', gap: 'var(--space-12)', alignItems: 'center' }}>
+          <div className={styles.splitGridWide}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
               <p className={styles.sectionBody} style={{ maxWidth: 'none' }}>
                 In precision die casting tooling, a component that leaves the factory out of tolerance is
@@ -309,7 +309,7 @@ export default function QualityPage() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))',
               gap: 'var(--space-8)',
               marginTop: 'var(--space-10)',
             }}

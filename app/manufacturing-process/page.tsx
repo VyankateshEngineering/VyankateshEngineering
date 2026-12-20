@@ -85,7 +85,7 @@ export default function ManufacturingProcessPage() {
         <div className="container">
           <p className={styles.sectionLabel}>Our Philosophy</p>
           <h2 className={styles.sectionHeading} id="philosophy-heading">The Value of Vertical Integration</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) minmax(0,1fr)', gap: 'var(--space-12)', alignItems: 'center' }}>
+          <div className={styles.splitGridWide}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
               <p className={styles.sectionBody} style={{ maxWidth: 'none' }}>
                 When critical manufacturing steps are not strictly managed, quality control is compromised. That is why Vyankatesh Engineering has invested heavily in maintaining an advanced in-house machining and grinding facility, supported by certified external partners for thermal processing. When a component enters our facility as certified DIN 1.2344 / H-13 steel billet, we manage its entire lifecycle—from precision machining through certified external thermal processing to final inspection. This single-source responsibility is how we eliminate dimensional drift and maintain our zero-compromise quality standard.

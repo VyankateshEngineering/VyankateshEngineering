@@ -26,6 +26,7 @@ export default function ImageGallery({ images, categories }: ImageGalleryProps) 
 
   const triggerRef = useRef<HTMLElement | null>(null);
   const lightboxRef = useRef<HTMLDivElement>(null);
+  const touchStartX = useRef<number | null>(null);
 
   const filtered = activeCategory === 'all'
     ? images
@@ -130,39 +131,33 @@ export default function ImageGallery({ images, categories }: ImageGalleryProps) 
 
       {/* Grid */}
       <div className={styles.grid}>
-        <AnimatePresence mode="popLayout">
-          {visibleImages.map((img, index) => (
-            <motion.div
-              key={img.id}
-              className={styles.imageCard}
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.2 }}
-              onClick={(e) => openLightbox(index, e)}
-              tabIndex={0}
-              role="button"
-              aria-label={`View ${img.alt || 'image'}`}
-              onKeyDown={(e) => e.key === 'Enter' && openLightbox(index, e)}
-            >
-              <div className={styles.imageWrap}>
-                <Image
-                  src={img.url}
-                  alt={img.alt || ''}
-                  fill
-                  quality={75}
-                  className={styles.image}
-                  sizes="(max-width: 640px) 95vw, (max-width: 1024px) 48vw, 360px"
-                  loading="lazy"
-                />
-                <div className={styles.imageOverlay}>
-                  <ZoomIn size={24} className={styles.zoomIcon} />
-                </div>
+        {visibleImages.map((img, index) => (
+          <div
+            key={img.id}
+            className={styles.imageCard}
+            onClick={(e) => openLightbox(index, e)}
+            tabIndex={0}
+            role="button"
+            aria-label={`View ${img.alt || 'image'}`}
+            onKeyDown={(e) => e.key === 'Enter' && openLightbox(index, e)}
+          >
+            <div className={styles.imageWrap}>
+              <Image
+                src={img.url}
+                alt={img.alt || ''}
+                fill
+                quality={75}
+                className={styles.image}
+                sizes="(max-width: 640px) 48vw, (max-width: 1024px) 48vw, 360px"
+                loading="lazy"
+              />
+              <div className={styles.imageOverlay}>
+                <ZoomIn size={24} className={styles.zoomIcon} />
               </div>
-              {img.caption && <p className={styles.caption}>{img.caption}</p>}
-            </motion.div>
-          ))}
-        </AnimatePresence>
+            </div>
+            {img.caption && <p className={styles.caption}>{img.caption}</p>}
+          </div>
+        ))}
       </div>
 
       {/* Load More Button */}
@@ -221,6 +216,19 @@ export default function ImageGallery({ images, categories }: ImageGalleryProps) 
               exit={{ opacity: 0, scale: 0.94 }}
               transition={{ duration: 0.25 }}
               onClick={(e) => e.stopPropagation()}
+              onTouchStart={(e) => {
+                touchStartX.current = e.touches[0]?.clientX ?? null;
+              }}
+              onTouchEnd={(e) => {
+                if (touchStartX.current === null || filtered.length <= 1) return;
+                const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+                const delta = endX - touchStartX.current;
+                touchStartX.current = null;
+                if (Math.abs(delta) > 40) {
+                  if (delta < 0) next();
+                  else prev();
+                }
+              }}
             >
               <Image
                 src={filtered[lightboxIndex].url}

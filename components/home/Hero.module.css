@@ -211,23 +211,55 @@
 /* Responsive */
 @media (max-width: 768px) {
   .hero {
-    height: 75vh;
-    min-height: 480px;
-    padding-top: calc(var(--nav-height) + 20px);
-    padding-bottom: var(--space-8);
+    height: auto;
+    min-height: min(74dvh, 520px);
+    margin-top: 0;
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-12);
+  }
+  .hudTopLeft,
+  .hudTopRight,
+  .hudBottomLeft {
+    display: none;
   }
   .desktopBr { display: none; }
-  .content { text-align: center; align-items: center; }
-  .subtitle { font-size: 1rem; margin-bottom: var(--space-5); max-width: 90%; margin-inline: auto; }
+  .badge {
+    margin-bottom: var(--space-3);
+    font-size: 11px;
+    padding: 5px 12px;
+    letter-spacing: 0.11em;
+  }
+  .content {
+    text-align: center;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .subtitle {
+    font-size: 0.98rem;
+    line-height: 1.55;
+    margin-bottom: var(--space-3);
+    max-width: 100%;
+    margin-inline: auto;
+  }
   .actions { justify-content: center; width: 100%; flex-direction: column; gap: var(--space-3); }
-  .actions a { width: 100%; justify-content: center; max-width: 320px; }
-  .progressContainer { display: none; }
-  .scrollIndicator { display: none; } /* Hide scroll icon on mobile to save space */
+  .actions a { width: 100%; justify-content: center; max-width: 340px; }
+  .progressContainer {
+    bottom: 14px;
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: var(--space-2);
+  }
+  .dot {
+    width: 28px;
+    height: 4px;
+  }
+  .scrollIndicator { display: none; }
   .overlay {
     background: linear-gradient(
       to bottom,
-      rgba(17, 17, 17, 0.90) 0%,
-      rgba(17, 17, 17, 0.75) 60%,
+      rgba(17, 17, 17, 0.88) 0%,
+      rgba(17, 17, 17, 0.72) 55%,
       rgba(17, 17, 17, 0.90) 100%
     );
   }

@@ -48,6 +48,18 @@ export default function ProductsSection({ products: propProducts }: ProductsSect
   const loading = false;
   const [expandedProducts, setExpandedProducts] = useState<Record<string, boolean>>({});
   const [lightboxState, setLightboxState] = useState<{ images: string[], index: number } | null>(null);
+  const touchStartX = useRef<number | null>(null);
+  const sliderRef = useRef<HTMLDivElement>(null);
+
+  const scrollSlider = (direction: 'prev' | 'next') => {
+    const el = sliderRef.current;
+    if (!el) return;
+    const step = Math.max(260, Math.round(el.clientWidth * 0.84));
+    el.scrollBy({
+      left: direction === 'next' ? step : -step,
+      behavior: 'smooth',
+    });
+  };
 
   const allCategories = ['All', ...categories.map(c => c.name)];
 
@@ -92,7 +104,7 @@ export default function ProductsSection({ products: propProducts }: ProductsSect
         </div>
 
         {/* Category Filters */}
-        <ScrollReveal delay={0.3} className={styles.filterWrap}>
+        <div className={styles.filterWrap}>
           <div className={styles.filters}>
             {loading ? (
                <div className="flex gap-4 p-2"><Loader2 className="animate-spin text-neutral-400" size={24} /></div>
@@ -100,7 +112,10 @@ export default function ProductsSection({ products: propProducts }: ProductsSect
               allCategories.map(cat => (
                 <button
                   key={cat}
-                  onClick={() => setActiveCat(cat)}
+                  onClick={() => {
+                    setActiveCat(cat);
+                    sliderRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
+                  }}
                   className={`${styles.filterBtn} ${activeCat === cat ? styles.filterActive : ''}`}
                 >
                   {cat}
@@ -108,12 +123,36 @@ export default function ProductsSection({ products: propProducts }: ProductsSect
               ))
             )}
           </div>
-        </ScrollReveal>
+        </div>
+
+        {/* Mobile Horizontal Scroll Controls */}
+        {filtered.length > 1 && (
+          <div className={styles.mobileScrollBar}>
+            <span className={styles.swipeHint}>Swipe to browse ({filtered.length} products)</span>
+            <div className={styles.navButtons}>
+              <button
+                type="button"
+                className={styles.navBtn}
+                onClick={() => scrollSlider('prev')}
+                aria-label="Scroll products left"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <button
+                type="button"
+                className={styles.navBtn}
+                onClick={() => scrollSlider('next')}
+                aria-label="Scroll products right"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Product Slider */}
-        <ScrollReveal delay={0.4}>
-          <div className={styles.sliderWrap}>
-            <div className={styles.slider}>
+        <div className={styles.sliderWrap}>
+            <div ref={sliderRef} className={styles.slider}>
               {loading ? (
                  <div className={styles.empty}>
                    <Loader2 className="animate-spin text-primary" size={32} />
@@ -148,7 +187,7 @@ export default function ProductsSection({ products: propProducts }: ProductsSect
                         className={styles.imageWrap}
                         onClick={() => setLightboxState({ images: product.images.map(img => img.url), index: 0 })}
                         style={{ cursor: 'pointer' }}
-                        title="Click to view full image"
+                        title="Tap or click to view full image"
                       >
                         <Image src={imageUrl} alt={product.name} fill quality={75} loading="lazy" className={`${styles.image} ${isContain ? styles.imageContain : ''}`} sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 380px" />
                         <div className={styles.categoryBadge}>{product.category?.name || 'Uncategorized'}</div>
@@ -220,7 +259,6 @@ export default function ProductsSection({ products: propProducts }: ProductsSect
               )}
             </div>
           </div>
-        </ScrollReveal>
 
         <div className={styles.footer}>
           <LinkButton href="#gallery" size="lg" variant="ghost" icon={<ArrowRight size={18} />} iconPosition="right">
@@ -259,7 +297,29 @@ export default function ProductsSection({ products: propProducts }: ProductsSect
             </>
           )}
 
-          <div className={styles.lightboxImage} onClick={(e) => e.stopPropagation()}>
+          <div
+            className={styles.lightboxImage}
+            onClick={(e) => e.stopPropagation()}
+            onTouchStart={(e) => {
+              touchStartX.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartX.current === null || lightboxState.images.length <= 1) return;
+              const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+              const delta = endX - touchStartX.current;
+              touchStartX.current = null;
+              if (Math.abs(delta) > 40) {
+                setLightboxState((prev) => {
+                  if (!prev) return null;
+                  const len = prev.images.length;
+                  return {
+                    ...prev,
+                    index: delta < 0 ? (prev.index + 1) % len : (prev.index - 1 + len) % len,
+                  };
+                });
+              }
+            }}
+          >
             <Image 
               src={lightboxState.images[lightboxState.index]} 
               alt="Enlarged view" 

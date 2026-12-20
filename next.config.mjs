@@ -1,31 +1,14 @@
 /** @type {import('next').NextConfig} */
 const isProd = process.env.NODE_ENV === 'production';
-const isHttpsDeploy = isProd && (process.env.NEXT_PUBLIC_SITE_URL ?? '').startsWith('https://');
 
-const cspDirectives = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://*.clarity.ms https://www.bing.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://res.cloudinary.com https://*.supabase.co https://maps.googleapis.com https://maps.gstatic.com https://streetviewpixels-pa.googleapis.com https://www.google-analytics.com https://www.googletagmanager.com https://*.clarity.ms https://www.bing.com",
-  "connect-src 'self' https://www.google.com https://www.gstatic.com https://maps.googleapis.com https://maps.gstatic.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://region1.google-analytics.com https://*.clarity.ms https://www.clarity.ms https://www.bing.com https://api.indexnow.org",
-  "frame-src https://www.google.com https://maps.google.com https://www.bing.com",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  "object-src 'none'",
-  ...(isHttpsDeploy ? ["upgrade-insecure-requests"] : []),
-].join('; ');
-
+// Note: Content-Security-Policy (with upgrade-insecure-requests) and HSTS are applied
+// dynamically in middleware.ts based on actual request protocol so local HTTP LAN previews
+// on phones (e.g. http://192.168.x.x:3000) aren't upgraded to HTTPS and stripped of CSS/JS.
 const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'X-DNS-Prefetch-Control', value: 'on' },
-  {
-    key: 'Strict-Transport-Security',
-    value: 'max-age=63072000; includeSubDomains; preload',
-  },
   {
     key: 'Permissions-Policy',
     value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
@@ -41,10 +24,6 @@ const securityHeaders = [
   {
     key: 'X-Permitted-Cross-Domain-Policies',
     value: 'none',
-  },
-  {
-    key: 'Content-Security-Policy',
-    value: cspDirectives,
   },
 ];
 

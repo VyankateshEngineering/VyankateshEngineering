@@ -286,14 +286,51 @@
   .banner {
     left: 10px;
     right: 10px;
-    bottom: 10px;
-    padding: 16px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    padding: 12px 14px;
+    border-radius: 12px;
+  }
+  .bannerInner {
+    gap: 10px;
+  }
+  .bannerCopy {
+    flex: 1 1 100%;
+  }
+  .bannerTitle {
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+  }
+  .bannerText {
+    font-size: 0.78rem;
+    line-height: 1.45;
   }
   .bannerActions {
     width: 100%;
+    gap: 8px;
   }
   .btnPrimary,
   .btnSecondary {
+    flex: 1 1 130px;
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+    text-align: center;
+  }
+  .btnLink {
+    width: 100%;
+    text-align: center;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+  }
+  .modalBody {
+    max-height: 68dvh;
+    padding: 16px;
+  }
+  .modalFoot {
+    padding: 12px 16px;
+  }
+  .modalFootBtn {
+    min-height: 42px;
     flex: 1 1 auto;
     text-align: center;
   }

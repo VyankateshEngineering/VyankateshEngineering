@@ -5,7 +5,7 @@ import { serverEnv } from '@/lib/validations/env';
 import { settings } from '@/data/settings';
 import { verifyCaptcha } from '@/lib/security/captcha';
 import { sanitizeInput, stripHeaderInjection } from '@/lib/security/sanitize';
-import { rateLimit } from '@/lib/security/rateLimiter';
+import { rateLimit, getClientIp } from '@/lib/security/rateLimiter';
 import { validateUploadedFile } from '@/lib/security/fileValidation';
 import { recordAuditEvent } from '@/lib/security/auditLog';
 
@@ -78,8 +78,7 @@ function jsonError(message: string, status: number) {
 export async function POST(req: Request) {
   try {
     // 1. Rate limiting (defense in depth — middleware also limits)
-    const forwarded = req.headers.get('x-forwarded-for') ?? '';
-    const ip = forwarded.split(',')[0]?.trim() || 'unknown';
+    const ip = getClientIp(req.headers);
 
     if (process.env.NODE_ENV === 'production') {
       const allowed = rateLimit(ip, 10, 15 * 60 * 1000); // Allow 10 requests per 15 minutes to avoid blocking shared IPs

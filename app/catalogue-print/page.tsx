@@ -172,7 +172,7 @@ export default function CataloguePrintPage() {
                 </ul>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8mm' }}>
-                 <img src="/facilities/VMC-maching.jfif" alt="VMC" style={{ width: '100%', height: '70mm', objectFit: 'cover', borderRadius: '4px' }} />
+                 <img src="/facilities/vmc-machining-new.jpg" alt="VMC" style={{ width: '100%', height: '70mm', objectFit: 'contain', background: '#ffffff', borderRadius: '4px' }} />
                  <img src="/facilities/quality-control.png" alt="Quality Control" style={{ width: '100%', height: '70mm', objectFit: 'cover', borderRadius: '4px' }} />
               </div>
             </div>

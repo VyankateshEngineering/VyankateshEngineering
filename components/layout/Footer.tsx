@@ -142,7 +142,11 @@ export default function Footer() {
                   </li>
                 ))}
               </ul>
-              <h3 className={styles.footerColTitle} style={{ marginTop: 'var(--space-6)' }}>Categories</h3>
+            </div>
+
+            {/* Categories */}
+            <div className={styles.footerCol}>
+              <h3 className={styles.footerColTitle}>Categories</h3>
               <ul className={styles.footerLinks}>
                 {categoryLinks.map((cat) => (
                   <li key={cat.href}>

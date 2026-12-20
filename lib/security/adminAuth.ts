@@ -2,6 +2,7 @@ import "server-only";
 
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import { getClientIp } from "@/lib/security/rateLimiter";
 
 export interface AdminContext {
   userId: string;
@@ -32,10 +33,7 @@ export async function requireAdmin(): Promise<AdminContext> {
   let userAgent = "unknown";
   try {
     const h = await headers();
-    ip =
-      h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      h.get("x-real-ip")?.trim() ||
-      "unknown";
+    ip = getClientIp(h);
     userAgent = h.get("user-agent") || "unknown";
   } catch {
     // ignore outside request context

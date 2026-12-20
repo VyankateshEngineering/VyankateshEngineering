@@ -21,6 +21,20 @@ function cleanup(now: number) {
   }
 }
 
+/**
+ * Extract the client IP safely, prioritizing Cloudflare's verified `cf-connecting-ip`
+ * header before falling back to proxy headers so attackers cannot spoof `x-forwarded-for`
+ * to bypass rate limits.
+ */
+export function getClientIp(headers: Pick<Headers, 'get'>): string {
+  return (
+    headers.get('cf-connecting-ip')?.trim() ||
+    headers.get('x-real-ip')?.trim() ||
+    headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    'unknown'
+  );
+}
+
 export function rateLimit(ip: string, limit: number, windowMs: number): boolean {
   const now = Date.now();
   if (store.size > 500) {

@@ -35,7 +35,7 @@ export default function GallerySection({ images: propImages, categories: propCat
           </ScrollReveal>
         </div>
 
-        <ScrollReveal delay={0.2} className={styles.galleryWrap}>
+        <div className={styles.galleryWrap}>
           {loading ? (
             <div className="flex justify-center py-20">
               <Loader2 className="animate-spin text-primary" size={48} />
@@ -47,7 +47,7 @@ export default function GallerySection({ images: propImages, categories: propCat
               <p>No gallery images available at the moment.</p>
             </div>
           )}
-        </ScrollReveal>
+        </div>
 
         <ScrollReveal delay={0.4} className={styles.footer}>
           <LinkButton href="#contact" size="lg" icon={<ArrowRight size={18} />} iconPosition="right">

@@ -140,8 +140,16 @@
   align-items: center;
 }
 
+.splitGridWide {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--space-12);
+  align-items: center;
+}
+
 @media (max-width: 900px) {
-  .splitGrid { grid-template-columns: 1fr; gap: var(--space-10); }
+  .splitGrid,
+  .splitGridWide { grid-template-columns: 1fr; gap: var(--space-8); }
 }
 
 .splitGrid.reverseOnDesktop > *:first-child { order: 2; }
@@ -189,7 +197,7 @@
 /* ── Feature/Benefit Cards ── */
 .cardsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: var(--space-6);
 }
 
@@ -319,7 +327,7 @@
 /* ── Industry Cards ── */
 .industryGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: var(--space-8);
 }
 
@@ -610,39 +618,48 @@
 }
 
 @media (max-width: 640px) {
-  .cardsGrid, .industryGrid {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
-    gap: var(--space-4);
-    padding-bottom: var(--space-4);
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-  .cardsGrid::-webkit-scrollbar, .industryGrid::-webkit-scrollbar {
-    display: none;
-  }
-  
-  .card, .industryCard {
-    flex: 0 0 85%;
-    max-width: 320px;
-    scroll-snap-align: center;
+  .hero,
+  .section,
+  .sectionAlt,
+  .ctaBanner {
+    padding: var(--space-10) 0;
   }
 
-  .industryProducts {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    padding-bottom: var(--space-2);
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+  .statsBar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: var(--space-8) 0;
   }
-  .industryProducts::-webkit-scrollbar { display: none; }
-  .industryProductChip {
-    scroll-snap-align: start;
-    flex-shrink: 0;
+  .statItem {
+    padding: var(--space-5) var(--space-3);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .cardsGrid, .industryGrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .card {
+    padding: var(--space-5);
+  }
+  .industryCardHeader,
+  .industryCardBody {
+    padding: var(--space-5);
+  }
+  .darkCallout {
+    padding: var(--space-6);
+    gap: var(--space-5);
+  }
+  .quoteBlock {
+    padding: var(--space-5);
+  }
+  .ctaBannerActions a {
+    width: 100%;
+    justify-content: center;
+  }
+  .comparisonTable th,
+  .comparisonTable td {
+    padding: var(--space-3) var(--space-4);
   }
 }

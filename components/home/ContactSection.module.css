@@ -249,6 +249,21 @@
 }
 
 @media (max-width: 640px) {
+  .grid { gap: var(--space-8); margin-top: var(--space-8); }
+  .formBox { padding: var(--space-5); border-radius: var(--radius-md); }
+  .formSub { margin-bottom: var(--space-5); }
+  .formRow { grid-template-columns: 1fr; gap: var(--space-4); }
+  .mapWrap { height: 220px; }
+  .infoCol { gap: var(--space-5); }
+  .infoCards { gap: var(--space-4); }
+  .infoDesc { word-break: break-word; }
+  .fileLabel { flex-wrap: wrap; padding: var(--space-3); min-height: 48px; }
+  .fileName { max-width: 100%; flex: 1 1 180px; white-space: normal; word-break: break-word; }
+  .consentCheck { padding-block: 4px; }
+  .consentCheck input { width: 20px; height: 20px; }
+}
+
+@media (max-width: 640px) {
   .formRow { grid-template-columns: 1fr; }
   .formBox { padding: 1.5rem; border-radius: var(--radius-md); width: 100%; box-sizing: border-box; }
 }

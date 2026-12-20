@@ -264,7 +264,7 @@
 /* ── Features Grid ── */
 .featuresGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: var(--space-6);
 }
 
@@ -303,7 +303,7 @@
 /* ── Applications List ── */
 .applicationsList {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
   gap: var(--space-4);
   list-style: none;
   padding: 0;
@@ -365,7 +365,7 @@
 /* ── Material & Finish Info ── */
 .infoCards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
   gap: var(--space-6);
 }
 
@@ -495,7 +495,7 @@
 /* ── Related Products ── */
 .relatedGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
   gap: var(--space-6);
   margin-top: var(--space-10);
 }
@@ -683,4 +683,77 @@
   background: var(--primary-50);
   border-color: var(--primary-400);
   color: var(--primary-700);
+}
+
+@media (max-width: 640px) {
+  .productGrid {
+    padding: var(--space-8) 0;
+    gap: var(--space-6);
+  }
+  .galleryThumbs {
+    gap: var(--space-2);
+  }
+  .ctaGroup {
+    flex-direction: column;
+  }
+  .ctaGroup a,
+  .ctaBannerActions a {
+    width: 100%;
+    justify-content: center;
+  }
+  .specRow {
+    flex-direction: column;
+  }
+  .specKey {
+    flex: none;
+    border-right: none;
+    border-bottom: 1px solid var(--neutral-100);
+    padding: var(--space-2) var(--space-4);
+    background: var(--neutral-100);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .specVal {
+    padding: var(--space-3) var(--space-4);
+    word-break: break-word;
+  }
+  .sectionBlock,
+  .sectionBlockAlt,
+  .ctaBanner {
+    padding: var(--space-10) 0;
+  }
+  .qaCallout {
+    padding: var(--space-6);
+    gap: var(--space-4);
+  }
+  .faqQuestion {
+    padding: var(--space-4);
+    gap: var(--space-3);
+  }
+  .faqAnswer {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+  .lightbox {
+    padding: var(--space-3);
+    padding-bottom: 76px;
+  }
+  .lightboxImageWrap {
+    width: 96vw;
+    height: min(68dvh, 480px);
+  }
+  .lightboxNav {
+    top: auto;
+    bottom: 16px;
+    transform: none;
+    width: 44px;
+    height: 44px;
+  }
+  .lightboxPrev { left: 20px; }
+  .lightboxNext { right: 20px; }
+  .lightboxCounter { bottom: 20px; }
+  .lightboxClose {
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+  }
 }

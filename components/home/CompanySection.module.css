@@ -119,8 +119,15 @@
 }
 
 @media (max-width: 640px) {
-  .imageGallery { max-height: 350px; }
-  .mainImageWrap { width: 90%; height: 75%; }
-  .subImageWrap { width: 200px; height: 200px; max-width: 60%; }
+  .grid { gap: var(--space-8); margin-bottom: var(--space-8); }
+  .imageGallery { aspect-ratio: 4 / 3; max-height: 300px; }
+  .mainImageWrap { width: 88%; height: 82%; }
+  .subImageWrap { width: 144px; height: 144px; max-width: 48%; }
+  .subImageInner { border-width: 4px; }
+  .experienceBadge { padding: var(--space-2) var(--space-4); }
+  .expNumber { font-size: 1.65rem; }
+  .expText { font-size: 10px; }
+  .cta { width: 100%; max-width: 320px; justify-content: center; }
+  .statsWrapper { padding-top: var(--space-8); }
 }
 

@@ -39,7 +39,7 @@ function Counter({ value, suffix = '', prefix = '', duration = 2 }: { value: num
           requestAnimationFrame(tick);
         }
       },
-      { threshold: 0.5 }
+      { threshold: 0.1 }
     );
     if (ref.current) observer.observe(ref.current);
     return () => observer.disconnect();
@@ -59,10 +59,10 @@ export default function AnimatedCounter({ stats, theme = 'light' }: AnimatedCoun
         <motion.div
           key={stat.label}
           className={styles.statCard}
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-40px' }}
-          transition={{ duration: 0.5, delay: i * 0.1 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.4, delay: i * 0.06 }}
         >
           <div className={styles.statValue}>
             <Counter value={stat.value} suffix={stat.suffix} prefix={stat.prefix} />

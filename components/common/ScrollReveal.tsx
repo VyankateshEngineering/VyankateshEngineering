@@ -16,23 +16,22 @@ export default function ScrollReveal({
   children,
   direction = 'up',
   delay = 0,
-  duration = 0.6,
+  duration = 0.26,
   once = true,
   className = '',
 }: ScrollRevealProps) {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once, margin: '-60px' });
+  const isInView = useInView(ref, { once, amount: 'some' });
 
+  // Subtle vertical reveal with immediate amount:'some' prevents large blocks from stalling on mobile scroll
   const initial = {
     opacity: 0,
-    y: direction === 'up' ? 28 : 0,
-    x: direction === 'left' ? -32 : direction === 'right' ? 32 : 0,
+    y: direction === 'none' ? 0 : 12,
   };
 
   const animate = {
     opacity: isInView ? 1 : 0,
     y: isInView ? 0 : initial.y,
-    x: isInView ? 0 : initial.x,
   };
 
   return (
@@ -40,7 +39,7 @@ export default function ScrollReveal({
       ref={ref}
       initial={initial}
       animate={animate}
-      transition={{ duration, delay, ease: [0.25, 0.1, 0.25, 1] }}
+      transition={{ duration, delay: Math.min(delay, 0.08), ease: [0.25, 0.1, 0.25, 1] }}
       className={className}
     >
       {children}
@@ -58,21 +57,21 @@ interface StaggerRevealProps {
 
 const containerVariants = (stagger: number) => ({
   hidden: {},
-  visible: { transition: { staggerChildren: stagger, delayChildren: 0.1 } },
+  visible: { transition: { staggerChildren: Math.min(stagger, 0.05), delayChildren: 0.02 } },
 });
 
 const childVariants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.25, 0.1, 0.25, 1] as const } },
+  hidden: { opacity: 0, y: 12 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.26, ease: [0.25, 0.1, 0.25, 1] as const } },
 };
 
-export function StaggerReveal({ children, stagger = 0.1, className = '' }: StaggerRevealProps) {
+export function StaggerReveal({ children, stagger = 0.05, className = '' }: StaggerRevealProps) {
   return (
     <motion.div
       variants={containerVariants(stagger)}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, margin: '-60px' }}
+      viewport={{ once: true, amount: 'some' }}
       className={className}
     >
       {children}

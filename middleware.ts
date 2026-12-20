@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import NextAuth from "next-auth";
 import { authConfig } from "@/lib/auth.config";
+import { getClientIp } from "@/lib/security/rateLimiter";
 import {
   getPublicPortalPrefix,
   INTERNAL_PORTAL_PREFIX,
@@ -70,6 +71,35 @@ function buildSanitizedHeaders(req: NextRequest, pathname: string): Headers {
   return h;
 }
 
+function applySecurityHeaders(req: NextRequest, res: NextResponse): NextResponse {
+  const forwardedProto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const isHttps = req.nextUrl.protocol === "https:" || forwardedProto === "https";
+
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://*.clarity.ms https://www.bing.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https://res.cloudinary.com https://*.supabase.co https://maps.googleapis.com https://maps.gstatic.com https://streetviewpixels-pa.googleapis.com https://www.google-analytics.com https://www.googletagmanager.com https://*.clarity.ms https://www.bing.com https://c.bing.com",
+    "connect-src 'self' https://www.google.com https://www.gstatic.com https://maps.googleapis.com https://maps.gstatic.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://region1.google-analytics.com https://*.clarity.ms https://www.clarity.ms https://www.bing.com https://c.bing.com https://api.indexnow.org",
+    "frame-src https://www.google.com https://maps.google.com https://www.bing.com",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "object-src 'none'",
+    ...(isHttps ? ["upgrade-insecure-requests"] : []),
+  ].join("; ");
+
+  res.headers.set("Content-Security-Policy", csp);
+  if (isHttps) {
+    res.headers.set(
+      "Strict-Transport-Security",
+      "max-age=63072000; includeSubDomains; preload"
+    );
+  }
+  return res;
+}
+
 function stealthNotFound(req: NextRequest): NextResponse {
   const notFoundUrl = req.nextUrl.clone();
   notFoundUrl.pathname = "/__stealth_404__";
@@ -77,15 +107,12 @@ function stealthNotFound(req: NextRequest): NextResponse {
   const res = NextResponse.rewrite(notFoundUrl, { status: 404 });
   res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
   res.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
-  return res;
+  return applySecurityHeaders(req, res);
 }
 
 export default auth((req: NextRequest & { auth: unknown }) => {
   const path = req.nextUrl.pathname;
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip")?.trim() ||
-    "unknown";
+  const ip = getClientIp(req.headers);
 
   const publicPrefix = getPublicPortalPrefix();
 
@@ -168,7 +195,7 @@ export default auth((req: NextRequest & { auth: unknown }) => {
     response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive, nosnippet");
     response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
     response.headers.set("Pragma", "no-cache");
-    return response;
+    return applySecurityHeaders(req, response);
   }
 
   // 4. Rate limit & harden API routes
@@ -205,14 +232,15 @@ export default auth((req: NextRequest & { auth: unknown }) => {
     response.headers.set("X-RateLimit-Remaining", String(remaining));
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     response.headers.set("X-Content-Type-Options", "nosniff");
-    return response;
+    return applySecurityHeaders(req, response);
   }
 
   // 5. Public pages: forward sanitized headers without altering appearance or caching
   const requestHeaders = buildSanitizedHeaders(req, path);
-  return NextResponse.next({
+  const res = NextResponse.next({
     request: { headers: requestHeaders },
   });
+  return applySecurityHeaders(req, res);
 });
 
 export const config = {

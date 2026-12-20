@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
 import { GalleryItem } from '@/data/gallery';
+import styles from '@/components/common/ImageGallery.module.css';
 
 interface Props {
   items: GalleryItem[];
@@ -13,34 +14,25 @@ interface Props {
 export default function GalleryPageClient({ items, categories }: Props) {
   const [activeCategory, setActiveCategory] = useState('All');
   const [lightbox, setLightbox] = useState<number | null>(null);
+  const touchStartX = useRef<number | null>(null);
 
   const filtered = activeCategory === 'All' ? items : items.filter(i => i.category === activeCategory);
 
   const openLightbox = (index: number) => setLightbox(index);
   const closeLightbox = () => setLightbox(null);
-  const prev = (e: React.MouseEvent) => { e.stopPropagation(); setLightbox(l => l !== null ? (l - 1 + filtered.length) % filtered.length : 0); };
-  const next = (e: React.MouseEvent) => { e.stopPropagation(); setLightbox(l => l !== null ? (l + 1) % filtered.length : 0); };
+  const prev = (e?: React.MouseEvent) => { e?.stopPropagation(); setLightbox(l => l !== null ? (l - 1 + filtered.length) % filtered.length : 0); };
+  const next = (e?: React.MouseEvent) => { e?.stopPropagation(); setLightbox(l => l !== null ? (l + 1) % filtered.length : 0); };
 
   return (
     <>
       {/* Category Filters */}
-      <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', marginBottom: 'var(--space-8)', overflowX: 'auto', paddingBottom: 'var(--space-2)' }}>
+      <div className={styles.filterBar}>
         {categories.map(cat => (
           <button
             key={cat}
             onClick={() => setActiveCategory(cat)}
-            style={{
-              padding: 'var(--space-2) var(--space-5)',
-              borderRadius: 'var(--radius-full)',
-              border: activeCategory === cat ? '2px solid var(--primary-500)' : '1px solid var(--neutral-200)',
-              background: activeCategory === cat ? 'var(--primary-500)' : 'var(--neutral-0)',
-              color: activeCategory === cat ? 'white' : 'var(--neutral-700)',
-              fontWeight: 600,
-              fontSize: 'var(--text-sm)',
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-              whiteSpace: 'nowrap',
-            }}
+            className={`${styles.filterBtn} ${activeCategory === cat ? styles.active : ''}`}
+            style={{ whiteSpace: 'nowrap' }}
           >
             {cat} {cat === 'All' ? `(${items.length})` : `(${items.filter(i => i.category === cat).length})`}
           </button>
@@ -48,11 +40,7 @@ export default function GalleryPageClient({ items, categories }: Props) {
       </div>
 
       {/* Grid */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-        gap: 'var(--space-4)',
-      }}>
+      <div className={styles.grid}>
         {filtered.map((item, index) => (
           <div
             key={item.id}
@@ -61,112 +49,93 @@ export default function GalleryPageClient({ items, categories }: Props) {
             tabIndex={0}
             onKeyDown={(e) => e.key === 'Enter' && openLightbox(index)}
             aria-label={`View ${item.alt} in full size`}
-            style={{
-              position: 'relative',
-              aspectRatio: '4/3',
-              borderRadius: 'var(--radius-xl)',
-              overflow: 'hidden',
-              cursor: 'zoom-in',
-              background: 'var(--neutral-100)',
-              border: '1px solid var(--neutral-200)',
-              transition: 'transform 0.2s, box-shadow 0.2s',
-            }}
-            onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = 'scale(1.02)'; (e.currentTarget as HTMLDivElement).style.boxShadow = '0 8px 32px rgba(0,0,0,0.15)'; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = 'scale(1)'; (e.currentTarget as HTMLDivElement).style.boxShadow = 'none'; }}
+            className={styles.imageCard}
           >
-            <Image
-              src={item.url}
-              alt={item.alt}
-              fill
-              quality={75}
-              className="object-cover"
-              sizes="(max-width: 640px) 95vw, (max-width: 1024px) 48vw, 340px"
-              loading="lazy"
-            />
-            {/* Hover overlay */}
-            <div style={{
-              position: 'absolute', inset: 0,
-              background: 'linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 50%)',
-              display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between',
-              padding: 'var(--space-4)',
-              opacity: 0,
-              transition: 'opacity 0.2s',
-            }}
-              className="gallery-overlay"
-            >
-              <span style={{ color: 'white', fontSize: 'var(--text-sm)', fontWeight: 600, lineHeight: 1.3 }}>{item.caption}</span>
-              <ZoomIn size={20} color="white" />
+            <div className={styles.imageWrap}>
+              <Image
+                src={item.url}
+                alt={item.alt}
+                fill
+                quality={75}
+                className="object-cover"
+                sizes="(max-width: 640px) 48vw, (max-width: 1024px) 48vw, 340px"
+                loading="lazy"
+              />
+              <div className={styles.imageOverlay}>
+                <ZoomIn size={22} className={styles.zoomIcon} />
+              </div>
+              <span style={{
+                position: 'absolute', top: 'var(--space-2)', left: 'var(--space-2)',
+                background: 'rgba(0,0,0,0.6)', color: 'rgba(255,255,255,0.92)',
+                fontSize: '11px', fontWeight: 600,
+                padding: '2px 8px', borderRadius: 'var(--radius-full)',
+              }}>
+                {item.category}
+              </span>
             </div>
-            {/* Category badge */}
-            <span style={{
-              position: 'absolute', top: 'var(--space-3)', left: 'var(--space-3)',
-              background: 'rgba(0,0,0,0.55)', color: 'rgba(255,255,255,0.9)',
-              fontSize: 'var(--text-xs)', fontWeight: 600,
-              padding: '2px 10px', borderRadius: 'var(--radius-full)',
-            }}>
-              {item.category}
-            </span>
+            {item.caption && <p className={styles.caption}>{item.caption}</p>}
           </div>
         ))}
       </div>
 
-      <style>{`.gallery-overlay { opacity: 0; } [role="button"]:hover .gallery-overlay, [role="button"]:focus .gallery-overlay { opacity: 1; }`}</style>
-
       {/* Lightbox */}
       {lightbox !== null && (
         <div
-          style={{
-            position: 'fixed', inset: 0, zIndex: 9999,
-            background: 'rgba(0,0,0,0.92)', display: 'flex',
-            alignItems: 'center', justifyContent: 'center', padding: '24px',
-          }}
+          className={styles.lightbox}
+          style={{ zIndex: 9999 }}
           onClick={closeLightbox}
           role="dialog"
           aria-modal="true"
           aria-label={`Viewing: ${filtered[lightbox]?.alt}`}
         >
           <button
+            className={styles.lightboxClose}
             onClick={closeLightbox}
             aria-label="Close"
-            style={{
-              position: 'absolute', top: 20, right: 20,
-              background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.2)',
-              color: 'white', width: 44, height: 44, borderRadius: '50%',
-              cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}
           >
             <X size={20} />
           </button>
           {filtered.length > 1 && (
             <>
-              <button onClick={prev} aria-label="Previous" style={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: 'white', width: 48, height: 48, borderRadius: '50%', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <button onClick={prev} aria-label="Previous" className={`${styles.lightboxNav} ${styles.navPrev}`}>
                 <ChevronLeft size={24} />
               </button>
-              <button onClick={next} aria-label="Next" style={{ position: 'absolute', right: 16, top: '50%', transform: 'translateY(-50%)', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: 'white', width: 48, height: 48, borderRadius: '50%', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <button onClick={next} aria-label="Next" className={`${styles.lightboxNav} ${styles.navNext}`}>
                 <ChevronRight size={24} />
               </button>
             </>
           )}
           <div
-            style={{ position: 'relative', width: '90vw', height: '80vh', maxWidth: 1200 }}
+            className={styles.lightboxImage}
             onClick={e => e.stopPropagation()}
+            onTouchStart={(e) => {
+              touchStartX.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartX.current === null || filtered.length <= 1) return;
+              const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+              const delta = endX - touchStartX.current;
+              touchStartX.current = null;
+              if (Math.abs(delta) > 40) {
+                if (delta < 0) next();
+                else prev();
+              }
+            }}
           >
             <Image
               src={filtered[lightbox]?.url || ''}
               alt={filtered[lightbox]?.alt || ''}
               fill
-              style={{ objectFit: 'contain' }}
-              sizes="90vw"
+              className={styles.lightboxImg}
+              sizes="94vw"
               priority
             />
+            {filtered[lightbox]?.caption && (
+              <div className={styles.lightboxCaption}>{filtered[lightbox].caption}</div>
+            )}
           </div>
-          <div style={{
-            position: 'absolute', bottom: 20, left: '50%', transform: 'translateX(-50%)',
-            background: 'rgba(255,255,255,0.1)', color: 'white',
-            padding: '6px 18px', borderRadius: 999, fontSize: 14,
-            textAlign: 'center',
-          }}>
-            {filtered[lightbox]?.caption} &nbsp;·&nbsp; {lightbox + 1} / {filtered.length}
+          <div className={styles.lightboxCounter}>
+            {lightbox + 1} / {filtered.length}
           </div>
         </div>
       )}

@@ -127,6 +127,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--nav-height, 80px);
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 /* Custom Machined Scrollbar */
@@ -151,7 +152,9 @@ body {
   color: var(--color-text-body);
   line-height: 1.6;
   min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
+  max-width: 100%;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -160,6 +163,10 @@ body {
 img, video { max-width: 100%; height: auto; display: block; }
 a { color: inherit; text-decoration: none; }
 button { cursor: pointer; border: none; background: none; font-family: inherit; }
+a, button, [role="button"], input, select, textarea {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(245, 138, 0, 0.14);
+}
 ul, ol { list-style: none; }
 input, textarea, select { font-family: inherit; }
 
@@ -238,7 +245,7 @@ p, .body-lg { font-size: var(--text-lg); line-height: 1.7; color: var(--color-te
 .grid-2  { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-8); }
 .grid-3  { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
 .grid-4  { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-6); }
-.grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-6); }
+.grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--space-6); }
 
 @media (max-width: 1024px) {
   .grid-4  { grid-template-columns: repeat(2, 1fr); }
@@ -459,8 +466,9 @@ p, .body-lg { font-size: var(--text-lg); line-height: 1.7; color: var(--color-te
 .form-textarea,
 .form-select {
   width: 100%;
+  min-height: 44px;
   padding: 0.75rem 1rem;
-  font-size: var(--text-base);
+  font-size: 16px;
   font-family: var(--font-body);
   background: var(--neutral-0);
   color: var(--color-text-primary);
@@ -535,6 +543,25 @@ p, .body-lg { font-size: var(--text-lg); line-height: 1.7; color: var(--color-te
 }
 .logo-scroll-track { animation: scrollLeft 30s linear infinite; }
 .logo-scroll-track:hover { animation-play-state: paused; }
+
+/* Avoid sticky hover outlines/lifts after tapping on Android/touch screens */
+@media (hover: none) {
+  .card:hover::before,
+  .card:hover::after {
+    border-color: transparent;
+  }
+  .card:hover {
+    box-shadow: none;
+    border-color: var(--color-border);
+  }
+  .card:hover .card-image img {
+    transform: none;
+  }
+  .hover-lift:hover {
+    transform: none;
+    box-shadow: none;
+  }
+}
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {

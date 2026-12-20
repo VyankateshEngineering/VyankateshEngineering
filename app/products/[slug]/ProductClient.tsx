@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronDown, ChevronLeft, ChevronRight, Download, MessageSquare, ZoomIn, CheckCircle2, Factory, Tag, Layers } from 'lucide-react';
@@ -12,6 +12,7 @@ export function ProductGallery({ images, productName }: { images: Product['image
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [showAllThumbs, setShowAllThumbs] = useState(false);
+  const touchStartX = useRef<number | null>(null);
 
   const src = images[activeIndex]?.url || '/placeholder.png';
   const altText = images[activeIndex]?.alt || productName;
@@ -35,7 +36,7 @@ export function ProductGallery({ images, productName }: { images: Product['image
           quality={85}
         />
         <div className={styles.zoomHint}>
-          <ZoomIn size={12} /> Click to zoom
+          <ZoomIn size={12} /> Tap to zoom
         </div>
       </div>
 
@@ -122,7 +123,25 @@ export function ProductGallery({ images, productName }: { images: Product['image
             </>
           )}
 
-          <div className={styles.lightboxImageWrap} onClick={e => e.stopPropagation()}>
+          <div
+            className={styles.lightboxImageWrap}
+            onClick={e => e.stopPropagation()}
+            onTouchStart={(e) => {
+              touchStartX.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartX.current === null || images.length <= 1) return;
+              const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+              const delta = endX - touchStartX.current;
+              touchStartX.current = null;
+              if (Math.abs(delta) > 40) {
+                setLightbox((l) => {
+                  if (l === null) return null;
+                  return delta < 0 ? (l + 1) % images.length : (l - 1 + images.length) % images.length;
+                });
+              }
+            }}
+          >
             <Image
               src={images[lightbox]?.url || ''}
               alt={images[lightbox]?.alt || productName}
