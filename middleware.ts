@@ -97,6 +97,10 @@ function applySecurityHeaders(req: NextRequest, res: NextResponse): NextResponse
       "max-age=63072000; includeSubDomains; preload"
     );
   }
+  const reqHost = (req.headers.get("host") || req.nextUrl.hostname || "").split(":")[0].toLowerCase();
+  if (reqHost.endsWith(".workers.dev") && !res.headers.has("X-Robots-Tag")) {
+    res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  }
   return res;
 }
 
@@ -111,6 +115,17 @@ function stealthNotFound(req: NextRequest): NextResponse {
 }
 
 export default auth((req: NextRequest & { auth: unknown }) => {
+  // Enforce canonical www host (301 permanent redirect apex -> https://www.vyankateshengg.com)
+  // so Google/Bing do not split indexing authority across apex and www.
+  const rawHost = (req.headers.get("host") || req.nextUrl.hostname || "").split(":")[0].toLowerCase();
+  if (rawHost === "vyankateshengg.com") {
+    const canonicalUrl = req.nextUrl.clone();
+    canonicalUrl.protocol = "https:";
+    canonicalUrl.hostname = "www.vyankateshengg.com";
+    canonicalUrl.port = "";
+    return NextResponse.redirect(canonicalUrl, 301);
+  }
+
   const path = req.nextUrl.pathname;
   const ip = getClientIp(req.headers);
 

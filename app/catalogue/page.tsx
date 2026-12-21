@@ -9,8 +9,8 @@ let rawUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vyankateshengg.com
 const baseUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshengg.com' : (rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`);
 
 export const metadata: Metadata = {
-  title: 'Digital Catalogue | Die Casting Tooling',
-  description: 'Download the Vyankatesh Engineering product catalogue. Comprehensive die casting tooling catalogue covering core pins, jet cool pins, inserts, dies, shot sleeves, and accessories.',
+  title: 'Product Catalogue PDF | Die Casting Tooling — Core Pins, Dies & Shot Sleeves India',
+  description: 'Download the Vyankatesh Engineering product catalogue PDF. Complete range of custom DIN 1.2344 H-13 core pins, jet cool core pins, profile inserts, HPDC/GDC/LPDC dies & shot sleeves from Waluj MIDC, Aurangabad.',
   alternates: { canonical: `${baseUrl}/catalogue` },
   openGraph: {
     title: 'Product Catalogue | Vyankatesh Engineering',

@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { ChevronLeft, ChevronRight, MessageSquare, ArrowRight, Loader2, Play, Pause } from 'lucide-react';
 import SectionTitle from '@/components/ui/SectionTitle';
 import ScrollReveal from '@/components/common/ScrollReveal';
@@ -194,7 +195,15 @@ export default function ProductsSection({ products: propProducts }: ProductsSect
                       </div>
                       
                       <div className={styles.content}>
-                        <h3 className={styles.title}>{product.name}</h3>
+                        <h3 className={styles.title}>
+                          <Link
+                            href={`/products/${product.slug}`}
+                            onClick={(e) => e.stopPropagation()}
+                            style={{ color: 'inherit', textDecoration: 'none' }}
+                          >
+                            {product.name}
+                          </Link>
+                        </h3>
                         
                         <p className={styles.desc}>
                           {isDescExpanded ? descText : truncatedDesc}
@@ -238,13 +247,13 @@ export default function ProductsSection({ products: propProducts }: ProductsSect
 
                         {/* View Full Details Link */}
                         <div className={styles.viewDetails}>
-                          <a
+                          <Link
                             href={`/products/${product.slug}`}
                             className={styles.viewDetailsLink}
                             onClick={(e) => e.stopPropagation()}
                           >
-                            View Full Specifications →
-                          </a>
+                            {product.name} Specifications →
+                          </Link>
                         </div>
 
                       </div>

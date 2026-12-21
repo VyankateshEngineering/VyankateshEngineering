@@ -43,6 +43,8 @@ function toAppProduct(db: any) {
     customization: (db.customization as string | null) ?? undefined,
     availableSizes: (db.availableSizes as string | null) ?? undefined,
     qualityNote: (db.qualityNote as string | null) ?? undefined,
+    seoTitle: (db.seoTitle as string | null) ?? undefined,
+    seoDescription: (db.seoDescription as string | null) ?? undefined,
     faqs:
       (db.faqs as any[])?.map((f: any) => ({
         q: f.question as string,
@@ -95,12 +97,17 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const product = await getProduct(slug);
+  const product = await getProduct(slug) as (ReturnType<typeof toAppProduct> & { seoTitle?: string; seoDescription?: string }) | null;
   if (!product) return {};
 
-  const title = `${product.name} Manufacturer India`;
-  const rawDesc = (product.overview || product.description).replace(/<[^>]*>?/gm, '');
-  const description = rawDesc.length > 155 ? rawDesc.substring(0, 152) + '...' : rawDesc;
+  const title =
+    product.seoTitle?.trim() ||
+    `${product.name} Manufacturer & Supplier India | DIN 1.2344 H-13`;
+  const rawDesc = (product.seoDescription?.trim() || product.overview || product.description).replace(/<[^>]*>?/gm, '');
+  const fallbackMeta = `${product.name} custom manufactured in Waluj MIDC, Chhatrapati Sambhajinagar (Aurangabad), Maharashtra, India. ${rawDesc}`;
+  const description = product.seoDescription?.trim()
+    ? rawDesc
+    : (fallbackMeta.length > 160 ? fallbackMeta.substring(0, 157) + '...' : fallbackMeta);
   let rawUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vyankateshengg.com';
   const safeUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshengg.com' : (rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`);
   const url = `${safeUrl}/products/${product.slug}`;
@@ -113,10 +120,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     keywords: [
       product.name,
       `${product.name} manufacturer`,
-      `${product.name} supplier India`,
+      `${product.name} manufacturer India`,
+      `${product.name} supplier Maharashtra`,
+      `${product.name} Aurangabad`,
+      `${product.name} Chhatrapati Sambhajinagar`,
       `${product.category.name} manufacturer`,
       ...(product.industries || []),
       'die casting tooling',
+      'DIN 1.2344 H-13',
       'Vyankatesh Engineering',
       'Waluj MIDC',
     ],
@@ -240,18 +251,29 @@ export default async function ProductPage({ params }: Props) {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
+    sku: product.slug,
+    mpn: product.slug.toUpperCase(),
+    category: product.category.name,
     image: product.images.map((img: any) => (img.url?.startsWith('http') ? img.url : `${baseUrl}${img.url}`)),
     description: (product.overview || product.description).replace(/<[^>]*>?/gm, ''),
     brand: { '@type': 'Brand', name: settings.companyName },
-    manufacturer: { '@type': 'Organization', name: settings.companyName, url: baseUrl },
+    manufacturer: { '@type': 'Organization', '@id': `${baseUrl}/#organization`, name: settings.companyName, url: baseUrl },
     url,
     offers: {
       '@type': 'Offer',
       url,
       availability: 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/NewCondition',
+      areaServed: { '@type': 'Country', name: 'India' },
     },
     ...(product.material && { material: product.material }),
+    ...(specEntries.length > 0 && {
+      additionalProperty: specEntries.map(([name, value]) => ({
+        '@type': 'PropertyValue',
+        name,
+        value: String(value),
+      })),
+    }),
   };
 
   const faqSchema = product.faqs && product.faqs.length > 0 ? {

@@ -10,8 +10,8 @@ let rawUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vyankateshengg.com
 const baseUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshengg.com' : (rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`);
 
 export const metadata: Metadata = {
-  title: 'Manufacturing Process | Waluj MIDC',
-  description: 'Learn about our end-to-end in-house manufacturing process — CNC turning, VMC machining, EDM, vacuum hardening, precision grinding, and nitriding at Waluj MIDC.',
+  title: 'Manufacturing Process | CNC, VMC, ZNC EDM, Deep Hole Drilling & Grinding — Waluj MIDC',
+  description: 'End-to-end die casting tooling manufacturing in Waluj MIDC, Chhatrapati Sambhajinagar (Aurangabad), Maharashtra: Haas/STM VMC, Electronica ZNC EDM, deep hole gun drilling for Jet Cool Core Pins, and Fortuna cylindrical grinding.',
   alternates: { canonical: `${baseUrl}/manufacturing-process` },
   openGraph: {
     title: 'Manufacturing Process | Vyankatesh Engineering',
@@ -111,31 +111,49 @@ export default function ManufacturingProcessPage() {
           <h2 className={styles.sectionHeading} id="capabilities-heading">Our Manufacturing Capabilities</h2>
           <div className={styles.cardsGrid} style={{ marginTop: 'var(--space-8)' }}>
             <div className={styles.card}>
+              <div className={styles.cardMedia}>
+                <Image src="/facilities/cnc-machining.png" alt="CNC Turning and Milling Centers" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+              </div>
               <div className={styles.cardIcon} aria-hidden="true"><Settings size={28} /></div>
               <h3 className={styles.cardTitle}>CNC Turning & Milling</h3>
               <p className={styles.cardBody}>Precision CNC machining for round and prismatic components, roughing and semi-finishing to tight pre-grind tolerances.</p>
             </div>
             <div className={styles.card}>
+              <div className={styles.cardMedia}>
+                <Image src="/facilities/vmc-machining-new.jpg" alt="Haas VF-4 and STM VL850 VMC Machining Centers" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+              </div>
               <div className={styles.cardIcon} aria-hidden="true"><Factory size={28} /></div>
               <h3 className={styles.cardTitle}>Vertical Machining Center (VMC)</h3>
-              <p className={styles.cardBody}>Multi-axis VMC machining handles complex die components, cavity features, and side core holders with exceptional repeatability.</p>
+              <p className={styles.cardBody}>Haas VF-4 and STM VL850 multi-axis VMC machining handles complex die blocks, cavity features, and side core holders with micron-level repeatability.</p>
             </div>
             <div className={styles.card}>
+              <div className={styles.cardMedia}>
+                <Image src="/facilities/edm-machining.jpg" alt="Electronica ELTECH-D 400 ZNC Spark Erosion EDM" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+              </div>
               <div className={styles.cardIcon} aria-hidden="true"><Zap size={28} /></div>
-              <h3 className={styles.cardTitle}>Wire EDM & Sink EDM</h3>
-              <p className={styles.cardBody}>Precision Electrical Discharge Machining for complex profile inserts, deep blind cavities, and sharp internal corners that cannot be milled.</p>
+              <h3 className={styles.cardTitle}>ZNC EDM &amp; Wire EDM</h3>
+              <p className={styles.cardBody}>Electronica ELTECH-D 400 ZNC Sink EDM and Wire EDM deliver intricate profile inserts, deep ribs, blind cavities, and sharp internal corners.</p>
             </div>
             <div className={styles.card}>
+              <div className={styles.cardMedia}>
+                <Image src="/facilities/deep-hole-drilling.jpg" alt="Twin-spindle Deep Hole Drilling Gun Drilling for Jet Cool Core Pins" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+              </div>
               <div className={styles.cardIcon} aria-hidden="true"><Layers size={28} /></div>
-              <h3 className={styles.cardTitle}>Gun Drilling</h3>
-              <p className={styles.cardBody}>Specialist gun drilling equipment ensures internal cooling bores (like those in jet cool core pins) remain perfectly concentric to the outer diameter.</p>
+              <h3 className={styles.cardTitle}>Deep Hole Drilling (Gun Drilling)</h3>
+              <p className={styles.cardBody}>Dedicated twin-spindle deep hole drilling equipment creates internal cooling bores (3mm min bore up to 600mm+ length) in Jet Cool Core Pins at ≤ 0.015mm TIR concentricity.</p>
             </div>
             <div className={styles.card}>
+              <div className={styles.cardMedia}>
+                <Image src="/facilities/cylindrical-grinding.jpg" alt="Twin Fortuna Cylindrical Grinding and BMT Surface Grinding" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+              </div>
               <div className={styles.cardIcon} aria-hidden="true"><Wrench size={28} /></div>
-              <h3 className={styles.cardTitle}>Precision Grinding</h3>
-              <p className={styles.cardBody}>Cylindrical, surface, and profile grinding. We achieve h6–h8 tolerances and Ra ≤ 0.4μm surface finish required for die casting components.</p>
+              <h3 className={styles.cardTitle}>Precision Cylindrical &amp; Surface Grinding</h3>
+              <p className={styles.cardBody}>Twin Fortuna cylindrical grinders alongside BMT surface and profile grinding achieve h6–h8 tolerances and Ra ≤ 0.4μm finishes on core pins, inserts, and sleeves.</p>
             </div>
             <div className={styles.card}>
+              <div className={styles.cardMedia}>
+                <Image src="/products/shot-sleeve.png" alt="Precision Bore Honed Shot Sleeves and Sprue Bushes" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+              </div>
               <div className={styles.cardIcon} aria-hidden="true"><Settings size={28} /></div>
               <h3 className={styles.cardTitle}>Bore Honing</h3>
               <p className={styles.cardBody}>Fine bore finishing specifically designed for shot sleeves and sprue bushes, ensuring smooth plunger travel and laminar metal flow.</p>
@@ -147,11 +165,24 @@ export default function ManufacturingProcessPage() {
       {/* Heat Treatment Process */}
       <section className={styles.sectionAlt} aria-labelledby="heat-heading">
         <div className="container">
-          <p className={styles.sectionLabel}>Thermal Processing</p>
-          <h2 className={styles.sectionHeading} id="heat-heading">Heat Treatment Process</h2>
-          <p className={styles.sectionBody} style={{ marginBottom: 'var(--space-10)' }}>
-            Die casting tooling is subjected to extreme thermal fatigue. The correct heat treatment cycle is critical to balancing hardness (for wear resistance) and toughness (to prevent cracking). Our certified external thermal processing partners provide full documentation for every batch, which we rigorously verify.
-          </p>
+          <div className={styles.splitGridWide} style={{ marginBottom: 'var(--space-10)' }}>
+            <div>
+              <p className={styles.sectionLabel}>Thermal Processing</p>
+              <h2 className={styles.sectionHeading} id="heat-heading">Heat Treatment Process</h2>
+              <p className={styles.sectionBody}>
+                Die casting tooling is subjected to extreme thermal fatigue. The correct heat treatment cycle is critical to balancing hardness (for wear resistance) and toughness (to prevent cracking). Our certified external thermal processing partners provide full documentation for every batch, which we rigorously verify.
+              </p>
+            </div>
+            <div className={styles.visualFrame}>
+              <Image
+                src="/gallery/critical-inserts-set.png"
+                alt="Vacuum hardened and nitrided DIN 1.2344 H-13 die casting inserts"
+                fill
+                style={{ objectFit: 'cover' }}
+                sizes="(max-width: 768px) 100vw, 45vw"
+              />
+            </div>
+          </div>
           
           <div className={styles.processGrid}>
             <div className={styles.processStep}>
@@ -205,16 +236,27 @@ export default function ManufacturingProcessPage() {
               </p>
             </div>
             
-            <div className={styles.darkCallout}>
-              <div className={styles.darkCalloutIcon} aria-hidden="true"><CheckCircle2 size={32} /></div>
-              <div>
-                <h3 className={styles.darkCalloutTitle}>Complete Traceability</h3>
-                <p className={styles.darkCalloutBody} style={{ marginBottom: 'var(--space-4)' }}>
-                  Because we control the entire manufacturing process, we offer full traceability. Part numbers, specifications, and heat treatment batch numbers are permanently laser engraved on non-functional surfaces of the component.
-                </p>
-                <LinkButton href="/quality" variant="outline" className="border-white text-white hover:bg-white/10">
-                  View Our Quality Process
-                </LinkButton>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
+              <div className={styles.visualFrame}>
+                <Image
+                  src="/facilities/laser-engraving-new.jpg"
+                  alt="Laser engraving for permanent batch traceability and surface finishing verification"
+                  fill
+                  style={{ objectFit: 'cover' }}
+                  sizes="(max-width: 768px) 100vw, 45vw"
+                />
+              </div>
+              <div className={styles.darkCallout}>
+                <div className={styles.darkCalloutIcon} aria-hidden="true"><CheckCircle2 size={32} /></div>
+                <div>
+                  <h3 className={styles.darkCalloutTitle}>Complete Traceability</h3>
+                  <p className={styles.darkCalloutBody} style={{ marginBottom: 'var(--space-4)' }}>
+                    Because we control the entire manufacturing process, we offer full traceability. Part numbers, specifications, and heat treatment batch numbers are permanently laser engraved on non-functional surfaces of the component.
+                  </p>
+                  <LinkButton href="/quality" variant="outline" className="border-white text-white hover:bg-white/10">
+                    View Our Quality Process
+                  </LinkButton>
+                </div>
               </div>
             </div>
           </div>

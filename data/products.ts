@@ -100,7 +100,9 @@ export const products: Product[] = [
       }
     ],
     images: [
-      { url: "/products/core-pin-set.png", alt: "Vyankatesh Engineering Core Pin Set — DIN 1.2344 H-13" }
+      { url: "/products/core-pin-set.png", alt: "Vyankatesh Engineering Core Pin Set — DIN 1.2344 H-13" },
+      { url: "/products/profile-pin.png", alt: "Precision ground H-13 core pin and profile pin finish" },
+      { url: "/gallery/bottom-core.png", alt: "Custom bottom core pin component manufactured in Waluj MIDC" }
     ],
     isPublished: true,
     sortOrder: 1
@@ -130,7 +132,8 @@ export const products: Product[] = [
       "Material": "DIN 1.2344 / AISI H-13",
       "Surface Treatment": "Nitriding & PVD Coating (options available)",
       "Concentricity": "Bore concentricity ≤ 0.015mm TIR",
-      "Quality Control": "100% dimensional inspection — straightness, bore concentricity, wall thickness"
+      "Quality Control": "100% dimensional inspection — straightness, bore concentricity, wall thickness",
+      "Manufacturing": "In-house Twin-Spindle Deep Hole Drilling (Gun Drilling), CNC Turning & Precision Cylindrical Grinding"
     },
     features: [
       "Precisely drilled internal bore for direct jet cooling to the critical hot zone",
@@ -199,7 +202,7 @@ export const products: Product[] = [
       "Surface Treatment": "Nitriding & PVD Coating (options available)",
       "Profile Accuracy": "Machined and ground to customer profile drawing",
       "Cooling": "Integrated internal jet cooling bore",
-      "Manufacturing": "CNC + Wire EDM + Precision Grinding"
+      "Manufacturing": "CNC + Wire/ZNC EDM + Deep Hole Drilling + Precision Grinding"
     },
     features: [
       "Custom profile forms machined using CNC milling, wire EDM, and precision grinding",
@@ -297,7 +300,9 @@ export const products: Product[] = [
       }
     ],
     images: [
-      { url: "/gallery/jet-cooler-with-profile-pin.png", alt: "Jet Cool Profile Core Pin assembled with jet cooler for HPDC die" }
+      { url: "/gallery/jet-cooler-with-profile-pin.png", alt: "Jet Cool Profile Core Pin assembled with jet cooler for HPDC die" },
+      { url: "/products/jet-cool-profile-pin.png", alt: "Jet Cool Profile Core Pin — custom profiled cross-section" },
+      { url: "/facilities/deep-hole-drilling.jpg", alt: "Twin-spindle deep hole gun drilling machine for internal jet cooling bores" }
     ],
     isPublished: true,
     sortOrder: 4
@@ -579,7 +584,9 @@ export const products: Product[] = [
       }
     ],
     images: [
-      { url: "/products/shot-sleeve.png", alt: "HPDC Shot Sleeve manufactured from H-13, thermally balanced for casting quality" }
+      { url: "/products/shot-sleeve.png", alt: "HPDC Shot Sleeve manufactured from H-13, thermally balanced for casting quality" },
+      { url: "/gallery/shot-sleeve.png", alt: "Honed internal bore view of DIN 1.2344 H-13 shot sleeve" },
+      { url: "/facilities/cylindrical-grinding.jpg", alt: "Precision cylindrical grinding center used for shot sleeve finishing" }
     ],
     isPublished: true,
     sortOrder: 8
@@ -644,7 +651,10 @@ export const products: Product[] = [
     ],
     images: [
       { url: "/products/hpdc-insert-2.png", alt: "HPDC Insert manufactured from H-13 — vacuum hardened and nitrided" },
-      { url: "/gallery/hpdc-insert-1.png", alt: "High-Pressure Die Casting Insert for automotive die casting application" }
+      { url: "/gallery/hpdc-insert-1.png", alt: "High-Pressure Die Casting Insert for automotive die casting application" },
+      { url: "/gallery/set-inserts-front.png", alt: "Matched set of HPDC die casting inserts — front cavity view" },
+      { url: "/gallery/curve-insert-inside.png", alt: "Curved HPDC cavity insert — internal contour finish" },
+      { url: "/gallery/curve-insert-outside.png", alt: "Curved HPDC cavity insert — outer register geometry" }
     ],
     isPublished: true,
     sortOrder: 9
@@ -706,7 +716,11 @@ export const products: Product[] = [
       }
     ],
     images: [
-      { url: "/gallery/hpdc-insert-1.png", alt: "High-Pressure Die Casting Die for automotive die casting application" }
+      { url: "/gallery/hpdc-insert-1.png", alt: "High-Pressure Die Casting Die cavity and insert assembly" },
+      { url: "/gallery/hpdc-insert-2.png", alt: "HPDC Die hardened core and cavity section" },
+      { url: "/gallery/set-inserts-front.png", alt: "Matched multi-insert HPDC die assembly — front view" },
+      { url: "/gallery/set-inserts-back.png", alt: "Matched HPDC die assembly — back cooling and ejector plate side" },
+      { url: "/facilities/vmc-machining-new.jpg", alt: "Haas VF-4 and STM VL850 VMC machining centers for HPDC dies" }
     ],
     isPublished: true,
     sortOrder: 10
@@ -769,7 +783,10 @@ export const products: Product[] = [
       }
     ],
     images: [
-      { url: "/gallery/lpdc-insert.png", alt: "LPDC Die Insert — engineered for directional solidification in aluminum casting" }
+      { url: "/gallery/lpdc-insert.png", alt: "LPDC Die Insert — engineered for directional solidification in aluminum casting" },
+      { url: "/gallery/bottom-core.png", alt: "LPDC Die bottom core and directional cooling zone component" },
+      { url: "/gallery/big-core.png", alt: "Large core block for low-pressure die casting molds" },
+      { url: "/gallery/gdc-die-block.png", alt: "Precision-machined and blue-matched die block assembly" }
     ],
     isPublished: true,
     sortOrder: 10
@@ -893,7 +910,8 @@ export const products: Product[] = [
       }
     ],
     images: [
-      { url: "/products/side-core-holder.jpeg", alt: "Side Core Holder for HPDC die — CNC machined and precision ground" }
+      { url: "/products/side-core-holder.jpeg", alt: "Side Core Holder for HPDC die — CNC machined and precision ground" },
+      { url: "/gallery/side-core.png", alt: "Side core slide mechanism component for die casting dies" }
     ],
     isPublished: true,
     sortOrder: 12
@@ -1130,7 +1148,8 @@ export const products: Product[] = [
       "Inner Bore": "Gun drilled with maintained concentricity along full length",
       "Material": "DIN 1.2344 / AISI H-13",
       "Surface Treatment": "Nitriding + optional PVD coating",
-      "Concentricity": "Maintained along full bore length"
+      "Concentricity": "Maintained along full bore length (≤ 0.015mm TIR)",
+      "Manufacturing": "Dedicated Deep Hole Drilling (Gun Drilling), CNC Turning & Fortuna Cylindrical Grinding"
     },
     features: [
       "Extended total length for deep-cavity HPDC applications beyond standard JC pin range",
@@ -1163,7 +1182,9 @@ export const products: Product[] = [
       }
     ],
     images: [
-      { url: "/products/long-jet-cool-core-pin.png", alt: "Long Jet Cool Core Pin for deep cavity HPDC applications — extended length with internal cooling" }
+      { url: "/products/long-jet-cool-core-pin.png", alt: "Long Jet Cool Core Pin for deep cavity HPDC applications — extended length with internal cooling" },
+      { url: "/facilities/deep-hole-drilling.jpg", alt: "Twin-spindle deep hole drilling equipment for extra-long cooling bores" },
+      { url: "/products/jet-cool-core-pins.png", alt: "Jet Cool Core Pin family manufactured from DIN 1.2344 H-13" }
     ],
     isPublished: true,
     sortOrder: 14
@@ -1228,7 +1249,8 @@ export const products: Product[] = [
       }
     ],
     images: [
-      { url: "/products/copper-chills.png", alt: "Copper Chills for die casting — high-conductivity copper for localized rapid solidification" }
+      { url: "/products/copper-chills.png", alt: "Copper Chills for die casting — high-conductivity copper for localized rapid solidification" },
+      { url: "/gallery/copper-chills.png", alt: "Machined beryllium and electrolytic copper chills set" }
     ],
     isPublished: true,
     sortOrder: 15

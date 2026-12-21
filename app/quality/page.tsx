@@ -22,9 +22,9 @@ const baseUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshe
 const pageUrl = `${baseUrl}/quality`;
 
 export const metadata: Metadata = {
-  title: 'Quality Assurance | 100% Inspection',
+  title: 'Quality Assurance & 100% Inspection | Die Casting Tooling — Waluj MIDC, India',
   description:
-    'Quality at Vyankatesh Engineering is built into every manufacturing stage — not just final inspection. Every component undergoes raw material verification, in-process dimensional control, heat treatment validation, post-grind inspection, surface treatment verification, and 100% pre-dispatch check.',
+    '6-stage quality assurance at Vyankatesh Engineering, Waluj MIDC, Chhatrapati Sambhajinagar (Aurangabad): DIN 1.2344 H-13 mill certs, bore concentricity (≤ 0.015mm TIR), vacuum hardening Rockwell checks, CMM gauging, VMC blue matching & 100% pre-dispatch inspection.',
   alternates: { canonical: pageUrl },
   openGraph: {
     title: 'Quality Assurance | 100% Inspection Process | Vyankatesh Engineering',
@@ -114,16 +114,22 @@ const PROCESS_STEPS = [
 const INSPECTION_METHODS = [
   {
     icon: <Gauge size={26} strokeWidth={1.75} />,
+    image: '/gallery/gdc-die.png',
+    imageAlt: 'Blue matched GDC and LPDC die parting surfaces verified on VMC',
     title: 'Precision Blue Matching on VMC',
     body: 'Prussian blue (engineer\'s blue) is applied to mating surfaces — parting faces, insert seats, and die register surfaces — and the components are brought together on the VMC. The contact pattern reveals high spots, gaps, and angular errors in the mating geometry that dimensional measurement alone cannot detect. This technique is used on all GDC and LPDC die parting faces and on critical insert mating faces to eliminate flash and ensure complete contact over the specified area.',
   },
   {
     icon: <Microscope size={26} strokeWidth={1.75} />,
+    image: '/facilities/quality-control.png',
+    imageAlt: 'CMM and calibrated gauge dimensional inspection lab',
     title: 'CMM & Precision Gauge Measurement',
     body: 'Critical dimensional characteristics — cavity profiles, bore diameters, mating face geometry, positional tolerances — are verified using Coordinate Measuring Machine (CMM) measurement or calibrated precision gauges (plug gauges, ring gauges, precision bore gauges) depending on the feature type and tolerance requirement. CMM is used for complex geometries and true position verifications. Precision gauges are used for high-volume pin diameter and bore checks where speed and reliability of measurement are both required.',
   },
   {
     icon: <Hammer size={26} strokeWidth={1.75} />,
+    image: '/gallery/critical-inserts-set.png',
+    imageAlt: 'Heat treated and Rockwell hardness tested H-13 tooling set',
     title: 'Rockwell Hardness Testing',
     body: 'Hardness testing using the Rockwell C scale (HRC) is performed on every heat treatment batch — not on a sample basis. After parts return from our certified vacuum hardening and tempering partners, a test piece from each batch is Rockwell-tested to verify that the specified hardness (typically 44–48 HRC for H-13 die steel) has been achieved uniformly. Where Rockwell B scale is more appropriate for the material condition, it is applied accordingly. Results are recorded and retained with the batch documentation.',
   },
@@ -134,7 +140,7 @@ const INSPECT_CORE_PINS = [
   'Outer diameter — full length, including any stepped sections',
   'Overall length and shoulder / flange dimensions',
   'Straightness — verified to ≤ 0.01 mm per 100 mm',
-  'Internal bore concentricity (jet cool pins)',
+  'Internal bore concentricity ≤ 0.015mm TIR & wall thickness (deep hole drilled jet cool pins)',
   'Rockwell hardness — every heat treatment batch',
   'Surface finish — Ra verified to specification',
 ];
@@ -236,8 +242,8 @@ export default function QualityPage() {
             </div>
             <div style={{ position: 'relative', width: '100%', aspectRatio: '4/3', borderRadius: 'var(--radius-lg)', overflow: 'hidden', backgroundColor: 'var(--neutral-100)', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
               <Image 
-                src="/gallery/side-core-holder.jpeg"
-                alt="Precision Inspection and Quality Assurance"
+                src="/facilities/quality-control.png"
+                alt="100% Dimensional Inspection and Quality Control Lab at Vyankatesh Engineering"
                 fill
                 style={{ objectFit: 'cover' }}
                 sizes="(max-width: 768px) 100vw, 50vw"
@@ -282,6 +288,15 @@ export default function QualityPage() {
           <div className={styles.cardsGrid}>
             {INSPECTION_METHODS.map((method) => (
               <div key={method.title} className={styles.card}>
+                <div className={styles.cardMedia}>
+                  <Image
+                    src={method.image}
+                    alt={method.imageAlt}
+                    fill
+                    style={{ objectFit: 'cover' }}
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                  />
+                </div>
                 <div className={styles.cardIcon} aria-hidden="true">
                   {method.icon}
                 </div>
@@ -316,6 +331,9 @@ export default function QualityPage() {
           >
             {/* Core Pins */}
             <div>
+              <div className={styles.inspectThumb}>
+                <Image src="/products/core-pin-set.png" alt="Core Pins & Jet Cool Pins inspection" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 25vw" />
+              </div>
               <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'var(--text-lg)', color: 'var(--neutral-900)', marginBottom: 'var(--space-5)', paddingBottom: 'var(--space-3)', borderBottom: '2px solid var(--primary-500)' }}>
                 Core Pins &amp; Jet Cool Pins
               </h3>
@@ -331,6 +349,9 @@ export default function QualityPage() {
 
             {/* Inserts */}
             <div>
+              <div className={styles.inspectThumb}>
+                <Image src="/products/fixed-insert.png" alt="Profile & HPDC Inserts inspection" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 25vw" />
+              </div>
               <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'var(--text-lg)', color: 'var(--neutral-900)', marginBottom: 'var(--space-5)', paddingBottom: 'var(--space-3)', borderBottom: '2px solid var(--primary-500)' }}>
                 Profile &amp; HPDC Inserts
               </h3>
@@ -346,6 +367,9 @@ export default function QualityPage() {
 
             {/* Dies */}
             <div>
+              <div className={styles.inspectThumb}>
+                <Image src="/gallery/gdc-die-block.png" alt="GDC & LPDC Dies inspection" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 25vw" />
+              </div>
               <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'var(--text-lg)', color: 'var(--neutral-900)', marginBottom: 'var(--space-5)', paddingBottom: 'var(--space-3)', borderBottom: '2px solid var(--primary-500)' }}>
                 GDC &amp; LPDC Dies
               </h3>
@@ -361,6 +385,9 @@ export default function QualityPage() {
 
             {/* Shot Sleeves */}
             <div>
+              <div className={styles.inspectThumb}>
+                <Image src="/products/shot-sleeve.png" alt="Shot Sleeves inspection" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 25vw" />
+              </div>
               <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'var(--text-lg)', color: 'var(--neutral-900)', marginBottom: 'var(--space-5)', paddingBottom: 'var(--space-3)', borderBottom: '2px solid var(--primary-500)' }}>
                 Shot Sleeves
               </h3>

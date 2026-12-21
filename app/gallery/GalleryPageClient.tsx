@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
 import { GalleryItem } from '@/data/gallery';
@@ -22,6 +22,24 @@ export default function GalleryPageClient({ items, categories }: Props) {
   const closeLightbox = () => setLightbox(null);
   const prev = (e?: React.MouseEvent) => { e?.stopPropagation(); setLightbox(l => l !== null ? (l - 1 + filtered.length) % filtered.length : 0); };
   const next = (e?: React.MouseEvent) => { e?.stopPropagation(); setLightbox(l => l !== null ? (l + 1) % filtered.length : 0); };
+
+  useEffect(() => {
+    if (lightbox === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeLightbox();
+      } else if (e.key === 'ArrowLeft' && filtered.length > 1) {
+        e.preventDefault();
+        setLightbox(l => (l !== null ? (l - 1 + filtered.length) % filtered.length : 0));
+      } else if (e.key === 'ArrowRight' && filtered.length > 1) {
+        e.preventDefault();
+        setLightbox(l => (l !== null ? (l + 1) % filtered.length : 0));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightbox, filtered.length]);
 
   return (
     <>

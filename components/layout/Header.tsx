@@ -5,36 +5,78 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Mail, FileDown, ChevronDown } from 'lucide-react';
+import { Menu, X, Mail, ChevronDown } from 'lucide-react';
 import { settings } from '@/data/settings';
 import styles from './Header.module.css';
 
-const NAV_LINKS = [
-  { id: 'nav-home',         label: 'Home',             href: '/#hero' },
-  { id: 'nav-facilities',   label: 'Facilities',       href: '/#facilities' },
-  { id: 'nav-capabilities', label: 'Capabilities',     href: '/#capabilities' },
-  { id: 'nav-products',     label: 'Products',         href: '/#products' },
-  { id: 'nav-gallery',      label: 'Parts Gallery',    href: '/#gallery' },
-  { id: 'nav-customers',    label: 'Valued Customers', href: '/#customers' },
-  { id: 'nav-contact',      label: 'Contact',          href: '/#contact' },
-];
+type DropdownKey = 'products' | 'facilities' | 'company';
 
-const COMPANY_LINKS = [
-  { id: 'co-about',   label: 'About Us',          href: '/about' },
-  { id: 'co-quality', label: 'Quality',            href: '/quality' },
-  { id: 'co-mfg',     label: 'Manufacturing',      href: '/manufacturing-process' },
-  { id: 'co-ind',     label: 'Industries',         href: '/industries' },
-  { id: 'co-wcu',     label: 'Why Choose Us',      href: '/why-choose-us' },
+interface NavSubItem {
+  id: string;
+  label: string;
+  href: string;
+}
+
+interface NavDropdownGroup {
+  key: DropdownKey;
+  label: string;
+  items: NavSubItem[];
+  matchPrefixes: string[];
+  matchSections?: string[];
+}
+
+const NAV_DROPDOWNS: NavDropdownGroup[] = [
+  {
+    key: 'products',
+    label: 'Products',
+    matchPrefixes: ['/categories', '/products', '/gallery', '/catalogue'],
+    matchSections: ['products', 'gallery'],
+    items: [
+      { id: 'prod-all',         label: 'All Products Overview',   href: '/#products' },
+      { id: 'prod-pins',        label: 'Core & Jet Cool Pins',    href: '/categories/pins' },
+      { id: 'prod-inserts',     label: 'Die Casting Inserts',     href: '/categories/inserts' },
+      { id: 'prod-dies',        label: 'HPDC, GDC & LPDC Dies',   href: '/categories/dies' },
+      { id: 'prod-cooling',     label: 'Cooling Systems',         href: '/categories/cooling' },
+      { id: 'prod-accessories', label: 'Casting Accessories',     href: '/categories/accessories' },
+      { id: 'prod-gallery',     label: 'Parts Gallery',           href: '/gallery' },
+      { id: 'prod-catalogue',   label: 'Product Catalogue',       href: '/catalogue' },
+    ],
+  },
+  {
+    key: 'facilities',
+    label: 'Facilities & Quality',
+    matchPrefixes: ['/manufacturing-process', '/quality'],
+    matchSections: ['facilities', 'capabilities'],
+    items: [
+      { id: 'fac-overview',     label: 'Facilities & Machinery',  href: '/#facilities' },
+      { id: 'fac-capabilities', label: 'Capabilities',            href: '/#capabilities' },
+      { id: 'fac-process',      label: 'Manufacturing Process',   href: '/manufacturing-process' },
+      { id: 'fac-quality',      label: 'Quality Assurance',       href: '/quality' },
+    ],
+  },
+  {
+    key: 'company',
+    label: 'Company',
+    matchPrefixes: ['/about', '/industries', '/why-choose-us'],
+    matchSections: ['customers'],
+    items: [
+      { id: 'co-about',      label: 'About Us',          href: '/about' },
+      { id: 'co-industries', label: 'Industries Served', href: '/industries' },
+      { id: 'co-wcu',        label: 'Why Choose Us',     href: '/why-choose-us' },
+      { id: 'co-customers',  label: 'Valued Customers',  href: '/#customers' },
+    ],
+  },
 ];
 
 export default function Header() {
-  const pathname  = usePathname();
-  const [scrolled, setScrolled]         = useState(false);
-  const [mobileOpen, setMobileOpen]     = useState(false);
+  const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
-  const [companyOpen, setCompanyOpen]   = useState(false);
-  const [mobileCompanyOpen, setMobileCompanyOpen] = useState(false);
-  const companyRef = useRef<HTMLLIElement>(null);
+  const [openDropdown, setOpenDropdown] = useState<DropdownKey | null>(null);
+  const [mobileDropdown, setMobileDropdown] = useState<DropdownKey | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const hoverOpenTimeRef = useRef<number>(0);
 
   /* ── scroll detection ── */
   useEffect(() => {
@@ -43,8 +85,11 @@ export default function Header() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  /* ── close drawer on route change ── */
-  useEffect(() => { setMobileOpen(false); }, [pathname]);
+  /* ── close menus on route change ── */
+  useEffect(() => {
+    setMobileOpen(false);
+    setOpenDropdown(null);
+  }, [pathname]);
 
   /* ── body scroll lock ── */
   useEffect(() => {
@@ -57,22 +102,20 @@ export default function Header() {
     const handleScrollSpy = () => {
       const sections = document.querySelectorAll('section[id]');
       let currentActive = 'hero';
-      
+
       sections.forEach((section) => {
         const rect = section.getBoundingClientRect();
-        // If the top of the section is at or above the header height (with a 250px buffer)
         if (rect.top <= 250) {
           currentActive = section.id;
         }
       });
-      
+
       setActiveSection(currentActive);
     };
 
     window.addEventListener('scroll', handleScrollSpy, { passive: true });
-    // Call once initially to set the correct state if the user loads the page already scrolled down
     handleScrollSpy();
-    
+
     return () => window.removeEventListener('scroll', handleScrollSpy);
   }, []);
 
@@ -130,37 +173,45 @@ export default function Header() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileOpen]);
 
-  /* ── Close company dropdown on outside click ── */
+  /* ── close desktop dropdown on outside click or Escape ── */
   useEffect(() => {
-    if (!companyOpen) return;
+    if (!openDropdown) return;
     const handleOutside = (e: MouseEvent) => {
-      if (companyRef.current && !companyRef.current.contains(e.target as Node)) {
-        setCompanyOpen(false);
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null);
       }
     };
-    const handleEsc = (e: KeyboardEvent) => { if (e.key === 'Escape') setCompanyOpen(false); };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenDropdown(null);
+    };
     document.addEventListener('mousedown', handleOutside);
     document.addEventListener('keydown', handleEsc);
     return () => {
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleEsc);
     };
-  }, [companyOpen]);
+  }, [openDropdown]);
 
-  const isActive = (href: string) => {
-    // Hash-based link (home page sections): match against activeSection
+  const isLinkActive = (href: string) => {
     if (href.startsWith('/#')) {
       return pathname === '/' && activeSection === href.replace('/#', '');
     }
-    // Path-based link (authority sub-pages): match pathname prefix
     return pathname === href || pathname.startsWith(href + '/');
   };
 
-  const isCompanyActive = COMPANY_LINKS.some(l => pathname === l.href || pathname.startsWith(l.href + '/'));
+  const isGroupActive = (group: NavDropdownGroup) => {
+    const pathMatch = group.matchPrefixes.some(
+      (prefix) => pathname === prefix || pathname.startsWith(prefix + '/')
+    );
+    const sectionMatch =
+      pathname === '/' && Boolean(group.matchSections?.includes(activeSection));
+    return pathMatch || sectionMatch;
+  };
+
+  const isContactActive = isLinkActive('/#contact');
 
   return (
     <>
-
       {/* ────── Main sticky header ────── */}
       <header
         className={`${styles.header} ${scrolled ? styles.scrolled : styles.transparent}`}
@@ -170,7 +221,14 @@ export default function Header() {
 
           {/* Logo */}
           <Link href="/#hero" className={styles.logo} aria-label="Vyankatesh Engineering — Home">
-            <Image src="/logo.png" alt="Vyankatesh Engineering Logo" width={55} height={55} style={{ height: '48px', width: 'auto', objectFit: 'contain' }} priority />
+            <Image
+              src="/logo.png"
+              alt="Vyankatesh Engineering Logo"
+              width={55}
+              height={55}
+              style={{ height: '48px', width: 'auto', objectFit: 'contain' }}
+              priority
+            />
             <div className={styles.logoWords}>
               <span className={styles.logoName}>Vyankatesh</span>
               <span className={styles.logoSub}>Engineering</span>
@@ -178,15 +236,44 @@ export default function Header() {
           </Link>
 
           {/* Desktop nav */}
-          <nav aria-label="Primary navigation" className={styles.desktopNav}>
+          <nav ref={navRef} aria-label="Primary navigation" className={styles.desktopNav}>
             <ul className={styles.navList} role="list">
-              {/* Home link */}
-              {NAV_LINKS.slice(0, 1).map(({ id, label, href }) => {
-                const active = isActive(href);
+              {NAV_DROPDOWNS.map((group) => {
+                const active = isGroupActive(group);
+                const isOpen = openDropdown === group.key;
                 return (
-                  <li key={id}>
-                    <Link href={href} className={`${styles.navLink} ${active ? styles.navActive : ''}`}>
-                      {label}
+                  <li
+                    key={group.key}
+                    className={styles.dropdownItem}
+                    onMouseEnter={() => {
+                      if (openDropdown !== group.key) {
+                        hoverOpenTimeRef.current = Date.now();
+                      }
+                      setOpenDropdown(group.key);
+                    }}
+                    onMouseLeave={() => setOpenDropdown(null)}
+                  >
+                    <button
+                      type="button"
+                      className={`${styles.navLink} ${styles.dropdownTrigger} ${active ? styles.navActive : ''}`}
+                      aria-haspopup="true"
+                      aria-expanded={isOpen}
+                      onClick={() => {
+                        if (isOpen && Date.now() - hoverOpenTimeRef.current < 350) {
+                          return;
+                        }
+                        setOpenDropdown(isOpen ? null : group.key);
+                      }}
+                    >
+                      {group.label}
+                      <ChevronDown
+                        size={14}
+                        style={{
+                          transition: 'transform 200ms',
+                          transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                        }}
+                        aria-hidden="true"
+                      />
                       {active && (
                         <motion.span
                           className={styles.navIndicator}
@@ -194,117 +281,62 @@ export default function Header() {
                           transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                         />
                       )}
-                    </Link>
+                    </button>
+
+                    <AnimatePresence>
+                      {isOpen && (
+                        <motion.ul
+                          role="menu"
+                          aria-label={`${group.label} menu`}
+                          initial={{ opacity: 0, y: -6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -6 }}
+                          transition={{ duration: 0.15 }}
+                          className={styles.dropdownMenu}
+                        >
+                          {group.items.map(({ id, label, href }) => {
+                            const itemActive = isLinkActive(href);
+                            return (
+                              <li key={id} role="none">
+                                <Link
+                                  href={href}
+                                  role="menuitem"
+                                  onClick={() => setOpenDropdown(null)}
+                                  className={`${styles.dropdownLink} ${itemActive ? styles.dropdownLinkActive : ''}`}
+                                >
+                                  {label}
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </motion.ul>
+                      )}
+                    </AnimatePresence>
                   </li>
                 );
               })}
 
-              {/* Company dropdown */}
-              <li
-                ref={companyRef}
-                style={{ position: 'relative' }}
-                onMouseEnter={() => setCompanyOpen(true)}
-                onMouseLeave={() => setCompanyOpen(false)}
-              >
-                <button
-                  className={`${styles.navLink} ${isCompanyActive ? styles.navActive : ''}`}
-                  aria-haspopup="true"
-                  aria-expanded={companyOpen}
-                  onClick={() => setCompanyOpen(v => !v)}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+              {/* Direct Contact link */}
+              <li>
+                <Link
+                  href="/#contact"
+                  className={`${styles.navLink} ${isContactActive ? styles.navActive : ''}`}
                 >
-                  Company
-                  <ChevronDown size={14} style={{ transition: 'transform 200ms', transform: companyOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} aria-hidden="true" />
-                  {isCompanyActive && (
+                  Contact
+                  {isContactActive && (
                     <motion.span
                       className={styles.navIndicator}
                       layoutId="nav-indicator"
                       transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                     />
                   )}
-                </button>
-                <AnimatePresence>
-                  {companyOpen && (
-                    <motion.ul
-                      role="menu"
-                      aria-label="Company pages"
-                      initial={{ opacity: 0, y: -6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.15 }}
-                      style={{
-                        position: 'absolute',
-                        top: '100%',
-                        left: '50%',
-                        transform: 'translateX(-50%)',
-                        marginTop: '8px',
-                        background: 'var(--neutral-0)',
-                        border: '1px solid var(--neutral-200)',
-                        borderRadius: 'var(--radius-lg)',
-                        boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
-                        listStyle: 'none',
-                        padding: '6px',
-                        minWidth: '200px',
-                        zIndex: 100,
-                      }}
-                    >
-                      {COMPANY_LINKS.map(({ id, label, href }) => (
-                        <li key={id} role="none">
-                          <Link
-                            href={href}
-                            role="menuitem"
-                            onClick={() => setCompanyOpen(false)}
-                            style={{
-                              display: 'block',
-                              padding: '9px 14px',
-                              fontSize: '14px',
-                              fontWeight: pathname === href ? 600 : 500,
-                              color: pathname === href ? 'var(--primary-600)' : 'var(--neutral-700)',
-                              textDecoration: 'none',
-                              borderRadius: 'var(--radius-md)',
-                              background: pathname === href ? 'var(--primary-50)' : 'transparent',
-                              transition: 'background 150ms, color 150ms',
-                              whiteSpace: 'nowrap',
-                            }}
-                            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'var(--primary-50)'; (e.currentTarget as HTMLElement).style.color = 'var(--primary-600)'; }}
-                            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = pathname === href ? 'var(--primary-50)' : 'transparent'; (e.currentTarget as HTMLElement).style.color = pathname === href ? 'var(--primary-600)' : 'var(--neutral-700)'; }}
-                          >
-                            {label}
-                          </Link>
-                        </li>
-                      ))}
-                    </motion.ul>
-                  )}
-                </AnimatePresence>
+                </Link>
               </li>
-
-              {/* Remaining nav links */}
-              {NAV_LINKS.slice(1).map(({ id, label, href }) => {
-                const active = isActive(href);
-                return (
-                  <li key={id}>
-                    <Link href={href} className={`${styles.navLink} ${active ? styles.navActive : ''}`}>
-                      {label}
-                      {active && (
-                        <motion.span
-                          className={styles.navIndicator}
-                          layoutId="nav-indicator"
-                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                        />
-                      )}
-                    </Link>
-                  </li>
-                );
-              })}
             </ul>
           </nav>
 
-          {/* Desktop CTA */}
+          {/* Desktop Single Primary CTA */}
           <div className={styles.navActions}>
-            <a href="/Vyankatesh-Engineering-Catalogue-v1.0.pdf" download className="btn btn-outline btn-sm" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <FileDown size={16} />
-              Catalogue
-            </a>
             <Link href="/#contact" className="btn btn-primary btn-sm" id="nav-cta">
               Get a Quote
             </Link>
@@ -381,112 +413,96 @@ export default function Header() {
 
               {/* Links */}
               <ul className={styles.drawerLinks} role="list">
-                {/* Home */}
-                {NAV_LINKS.slice(0, 1).map(({ id, label, href }, i) => {
-                  const active = isActive(href);
+                {NAV_DROPDOWNS.map((group, idx) => {
+                  const groupActive = isGroupActive(group);
+                  const isExpanded = mobileDropdown === group.key;
                   return (
-                    <motion.li key={id}
+                    <motion.li
+                      key={group.key}
                       initial={{ opacity: 0, x: 24 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.05 + i * 0.04, duration: 0.28 }}
+                      transition={{ delay: 0.05 + idx * 0.04, duration: 0.28 }}
                     >
-                      <Link
-                        href={href}
-                        className={`${styles.drawerLink} ${active ? styles.drawerActive : ''}`}
-                        onClick={closeDrawer}
+                      <button
+                        type="button"
+                        className={styles.drawerLink}
+                        style={{
+                          width: '100%',
+                          background: 'none',
+                          border: 'none',
+                          cursor: 'pointer',
+                          justifyContent: 'space-between',
+                          fontWeight: groupActive ? 600 : 500,
+                          color: groupActive ? 'var(--primary-600)' : 'var(--neutral-700)',
+                        }}
+                        aria-expanded={isExpanded}
+                        onClick={() => setMobileDropdown(isExpanded ? null : group.key)}
                       >
-                        {active && <span className={styles.drawerDot} aria-hidden="true" />}
-                        {label}
-                      </Link>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                          {groupActive && <span className={styles.drawerDot} aria-hidden="true" />}
+                          {group.label}
+                        </span>
+                        <ChevronDown
+                          size={16}
+                          style={{
+                            transition: 'transform 200ms',
+                            transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                            flexShrink: 0,
+                          }}
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      <AnimatePresence>
+                        {isExpanded && (
+                          <motion.ul
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.22 }}
+                            style={{ overflow: 'hidden', listStyle: 'none', padding: 0 }}
+                          >
+                            {group.items.map(({ id, label, href }) => {
+                              const itemActive = isLinkActive(href);
+                              return (
+                                <li key={id}>
+                                  <Link
+                                    href={href}
+                                    className={`${styles.drawerLink} ${itemActive ? styles.drawerActive : ''}`}
+                                    onClick={closeDrawer}
+                                    style={{ paddingLeft: 'calc(var(--space-6) + 20px)', fontSize: '14px' }}
+                                  >
+                                    {itemActive && <span className={styles.drawerDot} aria-hidden="true" />}
+                                    {label}
+                                  </Link>
+                                </li>
+                              );
+                            })}
+                          </motion.ul>
+                        )}
+                      </AnimatePresence>
                     </motion.li>
                   );
                 })}
 
-                {/* Company expandable group */}
                 <motion.li
                   initial={{ opacity: 0, x: 24 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.09, duration: 0.28 }}
+                  transition={{ delay: 0.17, duration: 0.28 }}
                 >
-                  <button
-                    className={styles.drawerLink}
-                    style={{
-                      width: '100%',
-                      background: 'none',
-                      border: 'none',
-                      cursor: 'pointer',
-                      justifyContent: 'space-between',
-                      fontWeight: isCompanyActive ? 600 : 500,
-                      color: isCompanyActive ? 'var(--primary-600)' : 'var(--neutral-700)',
-                    }}
-                    aria-expanded={mobileCompanyOpen}
-                    onClick={() => setMobileCompanyOpen(v => !v)}
+                  <Link
+                    href="/#contact"
+                    className={`${styles.drawerLink} ${isContactActive ? styles.drawerActive : ''}`}
+                    onClick={closeDrawer}
                   >
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                      {isCompanyActive && <span className={styles.drawerDot} aria-hidden="true" />}
-                      Company
-                    </span>
-                    <ChevronDown
-                      size={16}
-                      style={{ transition: 'transform 200ms', transform: mobileCompanyOpen ? 'rotate(180deg)' : 'rotate(0deg)', flexShrink: 0 }}
-                      aria-hidden="true"
-                    />
-                  </button>
-                  <AnimatePresence>
-                    {mobileCompanyOpen && (
-                      <motion.ul
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.22 }}
-                        style={{ overflow: 'hidden', listStyle: 'none', padding: 0 }}
-                      >
-                        {COMPANY_LINKS.map(({ id, label, href }) => (
-                          <li key={id}>
-                            <Link
-                              href={href}
-                              className={`${styles.drawerLink} ${pathname === href ? styles.drawerActive : ''}`}
-                              onClick={closeDrawer}
-                              style={{ paddingLeft: 'calc(var(--space-6) + 20px)', fontSize: '14px' }}
-                            >
-                              {pathname === href && <span className={styles.drawerDot} aria-hidden="true" />}
-                              {label}
-                            </Link>
-                          </li>
-                        ))}
-                      </motion.ul>
-                    )}
-                  </AnimatePresence>
+                    {isContactActive && <span className={styles.drawerDot} aria-hidden="true" />}
+                    Contact
+                  </Link>
                 </motion.li>
-
-                {/* Remaining nav links */}
-                {NAV_LINKS.slice(1).map(({ id, label, href }, i) => {
-                  const active = isActive(href);
-                  return (
-                    <motion.li key={id}
-                      initial={{ opacity: 0, x: 24 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.13 + i * 0.04, duration: 0.28 }}
-                    >
-                      <Link
-                        href={href}
-                        className={`${styles.drawerLink} ${active ? styles.drawerActive : ''}`}
-                        onClick={closeDrawer}
-                      >
-                        {active && <span className={styles.drawerDot} aria-hidden="true" />}
-                        {label}
-                      </Link>
-                    </motion.li>
-                  );
-                })}
               </ul>
 
               {/* Drawer footer */}
               <div className={styles.drawerFoot}>
-                <a href="/Vyankatesh-Engineering-Catalogue-v1.0.pdf" download className="btn btn-secondary w-full mb-3" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
-                    <FileDown size={18} />
-                    Download Catalogue
-                </a>
                 <Link href="/#contact" className="btn btn-primary w-full" onClick={closeDrawer}>
                   Get a Quote
                 </Link>

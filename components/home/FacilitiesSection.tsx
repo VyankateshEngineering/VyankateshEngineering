@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 import Image from 'next/image';
-import { ArrowRight, Wrench, Microscope, Factory, Cog, Zap, Target, Layers, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, Wrench, Microscope, Factory, Cog, Zap, Target, Layers, Crosshair, ChevronLeft, ChevronRight } from 'lucide-react';
 import SectionTitle from '@/components/ui/SectionTitle';
 import ScrollReveal from '@/components/common/ScrollReveal';
 import { LinkButton } from '@/components/ui/Button';
@@ -29,6 +29,13 @@ const FACILITIES = [
     icon: <Zap size={26} strokeWidth={1.6} />,
     image: '/facilities/edm-machining.jpg',
     contain: true,
+  },
+  {
+    title: 'Deep Hole Drilling',
+    desc: 'Dedicated twin-spindle gun drilling & deep-hole boring setup for concentric internal cooling channels in Jet Cool Core Pins (3mm min bore up to 600mm+ length).',
+    icon: <Crosshair size={26} strokeWidth={1.6} />,
+    image: '/facilities/deep-hole-drilling.jpg',
+    contain: false,
   },
   {
     title: 'Precision Cylindrical Grinding',
@@ -82,7 +89,7 @@ export default function FacilitiesSection() {
             <SectionTitle
               label="Infrastructure"
               title="State-of-the-Art Manufacturing Facilities"
-              subtitle="A robust, fully integrated manufacturing setup equipped with advanced VMC, CNC, ZNC EDM, precision grinding, and inspection tools to reliably handle complex tooling requirements."
+              subtitle="A robust, fully integrated manufacturing setup equipped with advanced VMC, CNC, ZNC EDM, deep hole gun drilling, precision cylindrical grinding, and inspection tools to reliably handle complex tooling requirements."
             />
           </ScrollReveal>
           

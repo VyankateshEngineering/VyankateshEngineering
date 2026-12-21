@@ -22,9 +22,9 @@ const baseUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshe
 const pageUrl = `${baseUrl}/about`;
 
 export const metadata: Metadata = {
-  title: 'About Us | 20+ Years Precision Tooling',
+  title: 'About Vyankatesh Engineering | 20+ Years Die Casting Tooling — Waluj MIDC, Aurangabad',
   description:
-    'Vyankatesh Engineering — precision die casting tooling manufacturer in Waluj MIDC, Chhatrapati Sambhajinagar. 20+ years of experience in core pins, inserts, GDC/LPDC dies, heat treatment and nitriding. MSME & MIDC registered.',
+    'Vyankatesh Engineering — specialist die casting tooling manufacturer in Waluj MIDC, Chhatrapati Sambhajinagar (Aurangabad), Maharashtra, India. 20+ years in core pins, deep hole drilled jet cool pins, inserts, GDC/LPDC dies, Haas/STM VMC & Fortuna grinding.',
   alternates: { canonical: pageUrl },
   openGraph: {
     title: 'About Vyankatesh Engineering | Precision Die Casting Tooling Manufacturer',
@@ -104,36 +104,45 @@ const organizationSchema = {
 const WHY_US_CARDS = [
   {
     icon: <Clock size={26} strokeWidth={1.75} />,
+    image: '/facilities/tool-room-new.jpg',
+    imageAlt: 'Waluj MIDC dedicated precision tool room with 20+ years experience',
     title: '20+ Years Experience',
     body: 'Two decades of focused manufacturing in die casting tooling. Our depth of experience in H-13 tool steel machining and profile grinding is reflected in every component we ship.',
   },
   {
     icon: <Factory size={26} strokeWidth={1.75} />,
+    image: '/facilities/cnc-machining.png',
+    imageAlt: 'CNC turning and managed end-to-end die casting manufacturing',
     title: 'Managed End-to-End Solutions',
     body: 'From certified raw billet through CNC machining, grinding, and final inspection in-house, seamlessly integrated with certified partners for vacuum hardening and nitriding.',
   },
   {
     icon: <Cpu size={26} strokeWidth={1.75} />,
+    image: '/facilities/vmc-machining-new.jpg',
+    imageAlt: 'Haas VF-4 and STM VL850 VMC machining centers',
     title: 'Precision VMC & CNC Machining',
     body: 'Advanced Vertical Machining Centres and CNC turning backed by Wire EDM, Sink EDM, and precision surface and profile grinding — enabling tight tolerances on complex geometries.',
   },
   {
     icon: <ShieldCheck size={26} strokeWidth={1.75} />,
+    image: '/facilities/quality-control.png',
+    imageAlt: 'CMM and precision gauge 100% pre-dispatch inspection',
     title: '100% Pre-Dispatch Inspection',
     body: 'Every component is individually inspected and documented before it leaves our facility. Dimensional records, hardness data, and visual inspection results are maintained for full traceability.',
   },
 ];
 
 const CAPABILITIES = [
-  'Precision CNC turning & milling (multi-axis)',
-  'Vertical Machining Centre (VMC) operations',
-  'Wire EDM & Sink EDM for complex profiles',
-  'Precision surface grinding & honing',
+  'Precision CNC turning & multi-axis machining centers',
+  'Haas & STM Vertical Machining Centres (VMC) operations',
+  'Electronica ZNC Sink EDM & Wire EDM for complex profiles',
+  'Twin-spindle deep hole drilling (gun drilling) for Jet Cool Core Pins',
+  'Fortuna precision cylindrical grinding, honing & BMT surface grinding',
   'Profile grinding for complex insert geometry',
   'Blue matching on VMC — parting face verification',
   '100% CMM & precision gauge dimensional inspection',
   'Rockwell hardness testing on every heat treatment batch',
-  'Laser engraving for part marking & traceability',
+  'Laser engraving for part marking & full batch traceability',
 ];
 
 const PRODUCTS = [
@@ -209,8 +218,9 @@ export default function AboutPage() {
                 we built our capability over more than two decades.
               </p>
               <p className={styles.sectionBody} style={{ maxWidth: 'none' }}>
-                We invested progressively in CNC turning and milling, VMC machining, Wire and Sink EDM,
-                and precision surface and profile grinding. By keeping machining in-house and partnering
+                We invested progressively in CNC turning and milling, Haas and STM VMC machining, Electronica ZNC
+                and Wire EDM, dedicated twin-spindle deep hole drilling for Jet Cool Core Pins, and Fortuna
+                precision cylindrical and surface grinding. By keeping machining in-house and partnering
                 with certified experts for vacuum hardening and gas nitriding, we ensure total quality control. 
                 Today our product range covers the complete die casting tooling set: pins, inserts, dies (GDC and
                 LPDC), shot sleeves, sprue bushes, and copper chills — all processed through a
@@ -240,6 +250,15 @@ export default function AboutPage() {
           <div className={styles.cardsGrid}>
             {WHY_US_CARDS.map((card) => (
               <div key={card.title} className={styles.card}>
+                <div className={styles.cardMedia}>
+                  <Image
+                    src={card.image}
+                    alt={card.imageAlt}
+                    fill
+                    style={{ objectFit: 'cover' }}
+                    sizes="(max-width: 768px) 100vw, 25vw"
+                  />
+                </div>
                 <div className={styles.cardIcon} aria-hidden="true">
                   {card.icon}
                 </div>
@@ -316,15 +335,24 @@ export default function AboutPage() {
             <p className={styles.sectionBody} style={{ maxWidth: 'none' }}>
               Our manufacturing plant is located in Waluj MIDC — the designated industrial zone of
               Chhatrapati Sambhajinagar (formerly Aurangabad), Maharashtra. The facility houses our
-              CNC machining centres and VMC machines for precision metal cutting, an in-house tool
-              room for tooling maintenance and prototyping, precision grinding equipment for final
-              dimensional work, laser engraving capability for part identification and marking, and
-              our quality inspection area with CMM, precision gauges, and hardness testing. The
-              Waluj MIDC location gives us ready access to established logistics networks and
+              CNC machining centres, Haas VF-4 and STM VL850 VMC machines, Electronica ZNC EDM,
+              dedicated twin-spindle deep hole drilling machines for Jet Cool Core Pins, an in-house
+              tool room with conventional lathes and BMT surface grinding, Fortuna precision cylindrical
+              grinding centres, laser engraving capability for part identification, and our CMM and
+              hardness inspection lab. The Waluj MIDC location gives us ready access to established logistics networks and
               positions us close to the major die casting clusters of the Maharashtra automotive
               corridor.
             </p>
-            <div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
+              <div className={styles.visualFrame}>
+                <Image
+                  src="/facilities/deep-hole-drilling.jpg"
+                  alt="Twin-spindle Deep Hole Drilling facility at Waluj MIDC plant"
+                  fill
+                  style={{ objectFit: 'cover' }}
+                  sizes="(max-width: 768px) 100vw, 45vw"
+                />
+              </div>
               <div className={styles.darkCallout}>
                 <div className={styles.darkCalloutIcon} aria-hidden="true">
                   <Factory size={32} strokeWidth={1.5} />
@@ -332,12 +360,12 @@ export default function AboutPage() {
                 <div>
                   <div className={styles.darkCalloutTitle}>In-House Capabilities</div>
                   <ul className={styles.darkCalloutList}>
-                    <li>CNC Machining Centres</li>
-                    <li>VMC Machining &amp; EDM</li>
-                    <li>Dedicated Tool Room</li>
-                    <li>Precision Grinding</li>
-                    <li>Laser Engraving</li>
-                    <li>CMM &amp; Gauge Inspection</li>
+                    <li>CNC &amp; Haas / STM VMC Machining Centres</li>
+                    <li>Electronica ZNC EDM &amp; Wire EDM</li>
+                    <li>Deep Hole Drilling (Jet Cool Pins)</li>
+                    <li>Fortuna Cylindrical &amp; Surface Grinding</li>
+                    <li>Dedicated Tool Room &amp; Prototyping</li>
+                    <li>Laser Engraving &amp; 100% CMM Inspection</li>
                   </ul>
                 </div>
               </div>

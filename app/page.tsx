@@ -19,24 +19,24 @@ const rawUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vyankateshengg.c
 const baseUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshengg.com' : (rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`);
 
 export const metadata: Metadata = {
-  title: 'Vyankatesh Engineering | Precision Die Casting Tooling | Waluj MIDC',
+  title: 'Core Pins, Jet Cool Pins, Dies & Shot Sleeves Manufacturer India | Vyankatesh Engineering',
   description:
-    'Precision die casting tooling manufacturer in Waluj MIDC — core pins, jet cool pins, profile inserts, HPDC/LPDC/GDC dies, shot sleeves. 20+ years, 100% inspected, custom to drawing.',
+    'Leading die casting tooling manufacturer in Waluj MIDC, Chhatrapati Sambhajinagar (Aurangabad), Maharashtra, India — core pins, jet cool core pins, deep hole drilling, profile inserts, HPDC/GDC/LPDC dies & shot sleeves. 20+ years, 100% inspected.',
   alternates: { canonical: baseUrl },
   openGraph: {
-    title: 'Vyankatesh Engineering | Precision Die Casting Tooling Manufacturer',
+    title: 'Vyankatesh Engineering | Core Pins, Dies, Inserts & Shot Sleeves Manufacturer India',
     description:
-      '20+ years in Waluj MIDC — precision core pins, jet cool pins, inserts, dies & shot sleeves. Vacuum hardened, nitrided, PVD coated, 100% inspected. Custom to drawing.',
+      '20+ years in Waluj MIDC, Aurangabad — precision core pins, jet cool pins (deep hole drilled), inserts, HPDC/GDC/LPDC dies & shot sleeves. Vacuum hardened, nitrided, PVD coated, 100% inspected.',
     url: baseUrl,
     type: 'website',
     locale: 'en_IN',
     siteName: 'Vyankatesh Engineering',
-    images: [{ url: `${baseUrl}/og-image.jpg`, width: 1200, height: 630, alt: 'Vyankatesh Engineering — Precision Die Casting Tooling, Waluj MIDC' }],
+    images: [{ url: `${baseUrl}/og-image.jpg`, width: 1200, height: 630, alt: 'Vyankatesh Engineering — Precision Die Casting Tooling Manufacturer, Waluj MIDC' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Vyankatesh Engineering | Precision Die Casting Tooling',
-    description: 'Core pins, jet cool pins, profile inserts, HPDC/LPDC/GDC dies, shot sleeves — 100% inspected, custom to drawing. Waluj MIDC, 20+ years.',
+    title: 'Vyankatesh Engineering | Core Pins, Dies & Die Casting Tooling India',
+    description: 'Core pins, jet cool pins, deep hole drilling, profile inserts, HPDC/LPDC/GDC dies & shot sleeves — 100% inspected, custom to drawing. Waluj MIDC, Aurangabad.',
     images: [`${baseUrl}/og-image.jpg`],
   },
   robots: {
@@ -92,10 +92,6 @@ export default async function Home() {
 
   return (
     <>
-      {/* Server-rendered H1 for SEO / Bingbot — Hero H1 is SSR-ready as well */}
-      <h1 className="sr-only">
-        Vyankatesh Engineering — Precision Die Casting Tooling Manufacturer, Waluj MIDC — Core Pins, Jet Cool Pins, Inserts, Dies &amp; Shot Sleeves | 20+ Years, 100% Inspected
-      </h1>
       <Hero initialSlides={heroSlides} />
       <CompanySection />
       <FacilitiesSection />

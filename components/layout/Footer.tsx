@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Mail, MapPin, ArrowRight } from 'lucide-react';
+import { Mail, MapPin, ArrowRight, FileDown } from 'lucide-react';
 import { settings } from '@/data/settings';
 import FooterCookieTrigger from './FooterCookieTrigger';
 import styles from './Footer.module.css';
@@ -144,7 +144,7 @@ export default function Footer() {
               </ul>
             </div>
 
-            {/* Categories */}
+            {/* Categories & Resources */}
             <div className={styles.footerCol}>
               <h3 className={styles.footerColTitle}>Categories</h3>
               <ul className={styles.footerLinks}>
@@ -156,6 +156,15 @@ export default function Footer() {
                   </li>
                 ))}
               </ul>
+              <a
+                href="/Vyankatesh-Engineering-Catalogue-v1.0.pdf"
+                download
+                className={styles.footerLink}
+                style={{ marginTop: 'var(--space-4)', display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}
+              >
+                <FileDown size={14} />
+                Download Catalogue (PDF)
+              </a>
             </div>
 
             {/* Industries + CTA */}

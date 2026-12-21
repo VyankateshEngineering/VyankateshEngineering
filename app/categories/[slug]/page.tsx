@@ -300,9 +300,17 @@ async function getCategory(slug: string) {
 
 export async function generateStaticParams() {
   try {
-    const cats = await prisma.category.findMany({ select: { slug: true } });
-    if (cats && cats.length > 0) {
-      return cats.map((c) => ({ slug: c.slug }));
+    const dbProducts = await prisma.product.findMany({
+      where: { isPublished: true },
+      select: { category: { select: { slug: true } } },
+    });
+    const slugs = new Set(
+      (dbProducts ?? [])
+        .map((p: any) => p.category?.slug)
+        .filter((s: unknown): s is string => typeof s === 'string' && s.length > 0)
+    );
+    if (slugs.size > 0) {
+      return Array.from(slugs).map((slug) => ({ slug }));
     }
   } catch (e) {
     console.error('[generateStaticParams] categories fallback', e);
@@ -312,16 +320,112 @@ export async function generateStaticParams() {
   return Array.from(categorySlugs).map((slug) => ({ slug }));
 }
 
+const CATEGORY_VISUALS: Record<string, {
+  heroImage: { src: string; alt: string };
+  overviewImage: { src: string; alt: string };
+  processGallery: { src: string; alt: string; caption: string }[];
+  industryImage: { src: string; alt: string };
+}> = {
+  pins: {
+    heroImage: { src: '/products/jet-cool-core-pins.png', alt: 'DIN 1.2344 H-13 Core Pins and Jet Cool Core Pins' },
+    overviewImage: { src: '/products/core-pin-set.png', alt: 'Precision-ground core pin set manufactured to drawing' },
+    processGallery: [
+      { src: '/facilities/deep-hole-drilling.jpg', alt: 'Twin-spindle deep hole gun drilling for jet cool bores', caption: 'Twin-Spindle Deep Hole Drilling' },
+      { src: '/facilities/cylindrical-grinding.jpg', alt: 'Twin Fortuna cylindrical grinding for h6-h8 concentricity', caption: 'Fortuna Precision Grinding' },
+      { src: '/products/jet-cool-profile-pin.png', alt: 'Finished Jet Cool Profile Pin with internal cooling channel', caption: 'Finished Profile & JC Pins' },
+    ],
+    industryImage: { src: '/gallery/bottom-core.png', alt: 'Precision core pin for automotive and industrial die casting' },
+  },
+  inserts: {
+    heroImage: { src: '/gallery/critical-inserts-set.png', alt: 'Precision H-13 Die Casting Inserts set' },
+    overviewImage: { src: '/products/fixed-insert.png', alt: 'Custom fixed and loose-piece die casting inserts' },
+    processGallery: [
+      { src: '/facilities/vmc-machining-new.jpg', alt: 'Haas VF-4 and STM VL850 VMC machining for inserts', caption: 'Haas & STM VMC Machining' },
+      { src: '/facilities/edm-machining.jpg', alt: 'Electronica ZNC EDM machining sharp cavity corners', caption: 'Electronica ZNC EDM' },
+      { src: '/gallery/curve-insert-outside.png', alt: 'Precision ground curved die casting cavity insert', caption: 'Complex Profile Grinding' },
+    ],
+    industryImage: { src: '/gallery/loose-insert.png', alt: 'Loose-piece die casting insert for automotive undercut cavities' },
+  },
+  dies: {
+    heroImage: { src: '/gallery/gdc-die.png', alt: 'Complete H-13 Gravity and Pressure Die Casting Die Assembly' },
+    overviewImage: { src: '/gallery/gdc-die-block.png', alt: 'Precision-machined GDC and LPDC die block with cooling circuits' },
+    processGallery: [
+      { src: '/gallery/gdc-die-bottom.png', alt: 'Engineered cooling channels inside permanent die casting mold', caption: 'GDC & LPDC Die Blocks' },
+      { src: '/gallery/hpdc-insert-1.png', alt: 'High-Pressure Die Casting die cavity and core assembly', caption: 'HPDC Cavity Tooling' },
+      { src: '/gallery/lpdc-insert.png', alt: 'Low-Pressure Die Casting directional solidification die', caption: 'LPDC Mold Sections' },
+    ],
+    industryImage: { src: '/gallery/set-inserts-front.png', alt: 'Blue-matched die casting cavity set for automotive castings' },
+  },
+  cooling: {
+    heroImage: { src: '/products/jet-cooler-set.png', alt: '4-Variant Jet Cooler Assembly and Copper Chills' },
+    overviewImage: { src: '/products/copper-chills.png', alt: 'High-conductivity C110 Copper Chills for thick casting zones' },
+    processGallery: [
+      { src: '/gallery/jet-cooler-with-core-pin.png', alt: 'Jet Cooler assembled with deep-hole drilled core pin', caption: 'Jet Cooler + Core Pin Fit' },
+      { src: '/gallery/jet-cooler-with-insert.png', alt: 'Targeted hot-spot insert cooling setup', caption: 'Targeted Insert Cooling' },
+      { src: '/gallery/copper-chills.png', alt: 'Machined copper chill inserts for solidification control', caption: 'Custom Copper Chills' },
+    ],
+    industryImage: { src: '/gallery/jet-cooler-with-profile-pin.png', alt: 'Die thermal management cooling system in HPDC tooling' },
+  },
+  accessories: {
+    heroImage: { src: '/products/shot-sleeve.png', alt: 'H-13 Honed HPDC Shot Sleeve and Die Casting Accessories' },
+    overviewImage: { src: '/products/sprue-bush.png', alt: 'Precision Sprue Bush and Diffuser assembly' },
+    processGallery: [
+      { src: '/gallery/shot-sleeve.png', alt: 'Precision-honed DIN 1.2344 shot sleeve internal bore', caption: 'Bore-Honed Shot Sleeves' },
+      { src: '/gallery/sprue-bushs-and-diffusers.png', alt: 'Sprue bushes and diffusers for smooth metal flow', caption: 'Sprue Bushes & Diffusers' },
+      { src: '/products/side-core-holder.jpeg', alt: 'CNC machined and ground Side Core Holder assembly', caption: 'Side Core Holders' },
+    ],
+    industryImage: { src: '/gallery/side-core.png', alt: 'Side core and die accessory assembly for HPDC foundries' },
+  },
+};
+
+const DEFAULT_CATEGORY_VISUAL = CATEGORY_VISUALS.inserts;
+
+const CATEGORY_SEO: Record<string, { title: string; description: string; keywords: string[] }> = {
+  pins: {
+    title: 'Core Pins & Jet Cool Core Pins Manufacturer India | Deep Hole Drilled H-13',
+    description:
+      'Custom DIN 1.2344 H-13 core pins, deep hole drilled jet cool core pins, and profile pins manufactured in Waluj MIDC, Chhatrapati Sambhajinagar (Aurangabad), India.',
+    keywords: ['Core Pin Manufacturer India', 'Jet Cool Core Pin Manufacturer', 'Deep Hole Drilled Core Pins', 'Die Casting Pins Maharashtra'],
+  },
+  inserts: {
+    title: 'HPDC Inserts & Profile Inserts Manufacturer India | Die Casting Tooling',
+    description:
+      'Precision VMC, ZNC EDM, and wire EDM die casting inserts — profile inserts, HPDC cavity inserts, sub inserts, and prototype inserts made in Waluj MIDC, Aurangabad.',
+    keywords: ['Profile Inserts Manufacturer India', 'HPDC Insert Manufacturer', 'Die Casting Inserts Maharashtra', 'GDC Inserts India'],
+  },
+  dies: {
+    title: 'HPDC, GDC & LPDC Dies Manufacturer India | Precision Die Casting Moulds',
+    description:
+      'Complete custom HPDC dies, Gravity Die Casting (GDC) dies, and Low Pressure Die Casting (LPDC) dies manufactured on Haas/STM VMCs and blue-matched in India.',
+    keywords: ['HPDC Die Manufacturer India', 'GDC Die Manufacturer', 'LPDC Die Manufacturer Maharashtra', 'Die Casting Moulds Aurangabad'],
+  },
+  cooling: {
+    title: 'Jet Cooler & Copper Chills Manufacturer India | Die Thermal Management',
+    description:
+      'Beryllium copper chills and 4-variant die casting jet coolers engineered for hot-spot thermal control in HPDC and GDC molds across India.',
+    keywords: ['Jet Cooler Manufacturer India', 'Copper Chills Die Casting', 'Die Casting Cooling Systems Maharashtra'],
+  },
+  accessories: {
+    title: 'Shot Sleeves, Sprue Bush & Side Core Holders Manufacturer India',
+    description:
+      'Precision-honed DIN 1.2344 H-13 shot sleeves, sprue bushes & diffusers, and side core holders for HPDC die casting machines across India.',
+    keywords: ['Shot Sleeve Manufacturer India', 'Sprue Bush Diffuser Manufacturer', 'Side Core Holder HPDC India'],
+  },
+};
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const category = await getCategory(slug);
   if (!category) return {};
 
   const cc = category.content;
-  const title = `${category.name} Manufacturer India`;
-  const description = cc
-    ? cc.intro.substring(0, 152) + '...'
-    : `Browse precision-engineered ${category.name.toLowerCase()} for die casting and industrial manufacturing from Vyankatesh Engineering, Waluj MIDC.`;
+  const customSeo = CATEGORY_SEO[slug];
+  const title = customSeo?.title || `${category.name} Manufacturer India | Precision Die Casting Tooling`;
+  const description =
+    customSeo?.description ||
+    (cc
+      ? cc.intro.substring(0, 155) + '...'
+      : `Browse precision-engineered ${category.name.toLowerCase()} for die casting and industrial manufacturing from Vyankatesh Engineering, Waluj MIDC, Aurangabad, India.`);
   let rawUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vyankateshengg.com';
   const safeUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshengg.com' : (rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`);
   const url = `${safeUrl}/categories/${slug}`;
@@ -329,6 +433,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
+    keywords: [
+      ...(customSeo?.keywords || []),
+      category.name,
+      `${category.name} India`,
+      'Vyankatesh Engineering',
+      'Waluj MIDC Aurangabad',
+    ],
     alternates: { canonical: url },
     openGraph: {
       title, description, url, type: 'website',
@@ -353,31 +464,29 @@ export default async function CategoryPage({ params }: Props) {
   const baseUrl = rawBaseUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshengg.com' : (rawBaseUrl.startsWith('http') ? rawBaseUrl : `https://${rawBaseUrl}`);
   const url = `${baseUrl}/categories/${slug}`;
 
-  // Other categories for cross-linking
-  let allCategorySlugs: string[] = [];
-  try {
-    const cats = await prisma.category.findMany({ orderBy: { sortOrder: 'asc' } });
-    if (cats && cats.length > 0) {
-      allCategorySlugs = cats.map((c) => c.slug);
-    } else {
-      allCategorySlugs = [...new Set(fallbackProducts.filter((p) => p.isPublished).map((p) => p.category.slug))];
-    }
-  } catch {
-    allCategorySlugs = [...new Set(fallbackProducts.filter((p) => p.isPublished).map((p) => p.category.slug))];
-  }
-
+  // Other categories with published products for cross-linking (never link empty 404 categories)
   let categoryNameMap = new Map<string, string>();
   try {
-    const cats = await prisma.category.findMany();
-    for (const c of cats) categoryNameMap.set(c.slug, c.name);
+    const dbPublished = await prisma.product.findMany({
+      where: { isPublished: true },
+      select: { category: { select: { slug: true, name: true, sortOrder: true } } },
+    });
+    const sortedCats = (dbPublished ?? [])
+      .map((p: any) => p.category)
+      .filter((c: any): c is { slug: string; name: string; sortOrder?: number } => Boolean(c?.slug))
+      .sort((a: any, b: any) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+    for (const c of sortedCats) {
+      if (!categoryNameMap.has(c.slug)) categoryNameMap.set(c.slug, c.name);
+    }
   } catch {
-    for (const p of fallbackProducts) {
+    // Fallback below handles populating categoryNameMap
+  }
+  if (categoryNameMap.size === 0) {
+    for (const p of fallbackProducts.filter((fp) => fp.isPublished)) {
       if (!categoryNameMap.has(p.category.slug)) categoryNameMap.set(p.category.slug, p.category.name);
     }
   }
-  for (const p of fallbackProducts) {
-    if (!categoryNameMap.has(p.category.slug)) categoryNameMap.set(p.category.slug, p.category.name);
-  }
+  const allCategorySlugs = Array.from(categoryNameMap.keys());
 
   const otherCategories = allCategorySlugs
     .filter((s) => s !== category.slug)
@@ -438,6 +547,7 @@ export default async function CategoryPage({ params }: Props) {
   } : null;
 
   const schemas = [breadcrumbsSchema, itemListSchema, ...(faqSchema ? [faqSchema] : [])];
+  const visuals = CATEGORY_VISUALS[category.slug] || CATEGORY_VISUALS[slug] || DEFAULT_CATEGORY_VISUAL;
 
   const iconMap: Record<string, React.ReactNode> = {
     shield: <ShieldCheck size={24} />,
@@ -470,21 +580,35 @@ export default async function CategoryPage({ params }: Props) {
       {/* ── Hero ── */}
       <header className={styles.catHero}>
         <div className="container">
-          <p className={styles.catHeroLabel}>Product Category</p>
-          <h1 className={styles.catHeroTitle}>{category.name}</h1>
-          {cc && <p className={styles.catHeroSubtitle}>{cc.subtitle}</p>}
-          <div className={styles.catHeroStats}>
-            <div className={styles.catHeroStat}>
-              <div className={styles.catHeroStatNum}>{category.products.length}</div>
-              <div className={styles.catHeroStatLabel}>Products</div>
+          <div className={styles.catHeroGrid}>
+            <div>
+              <p className={styles.catHeroLabel}>Product Category</p>
+              <h1 className={styles.catHeroTitle}>{category.name}</h1>
+              {cc && <p className={styles.catHeroSubtitle}>{cc.subtitle}</p>}
+              <div className={styles.catHeroStats}>
+                <div className={styles.catHeroStat}>
+                  <div className={styles.catHeroStatNum}>{category.products.length}</div>
+                  <div className={styles.catHeroStatLabel}>Products</div>
+                </div>
+                <div className={styles.catHeroStat}>
+                  <div className={styles.catHeroStatNum}>20+</div>
+                  <div className={styles.catHeroStatLabel}>Years Experience</div>
+                </div>
+                <div className={styles.catHeroStat}>
+                  <div className={styles.catHeroStatNum}>100%</div>
+                  <div className={styles.catHeroStatLabel}>In-House Manufacturing</div>
+                </div>
+              </div>
             </div>
-            <div className={styles.catHeroStat}>
-              <div className={styles.catHeroStatNum}>20+</div>
-              <div className={styles.catHeroStatLabel}>Years Experience</div>
-            </div>
-            <div className={styles.catHeroStat}>
-              <div className={styles.catHeroStatNum}>100%</div>
-              <div className={styles.catHeroStatLabel}>In-House Manufacturing</div>
+            <div className={styles.catHeroVisual}>
+              <Image
+                src={visuals.heroImage.src}
+                alt={visuals.heroImage.alt}
+                fill
+                priority
+                style={{ objectFit: 'cover' }}
+                sizes="(max-width: 900px) 100vw, 45vw"
+              />
             </div>
           </div>
         </div>
@@ -494,10 +618,23 @@ export default async function CategoryPage({ params }: Props) {
       {cc && (
         <section className={styles.section} aria-labelledby="intro-heading">
           <div className="container">
-            <p className={styles.sectionLabel}>Overview</p>
-            <h2 className={styles.sectionHeading} id="intro-heading">What Are {category.name}?</h2>
-            <p className={styles.sectionBody}>{cc.whatAre}</p>
-            <p style={{ fontSize: 'var(--text-base)', color: 'var(--neutral-600)', lineHeight: 1.8, maxWidth: '760px' }}>{cc.intro}</p>
+            <div className={styles.overviewSplit}>
+              <div>
+                <p className={styles.sectionLabel}>Overview</p>
+                <h2 className={styles.sectionHeading} id="intro-heading">What Are {category.name}?</h2>
+                <p className={styles.sectionBody}>{cc.whatAre}</p>
+                <p style={{ fontSize: 'var(--text-base)', color: 'var(--neutral-600)', lineHeight: 1.8, maxWidth: '760px', marginBottom: 0 }}>{cc.intro}</p>
+              </div>
+              <div className={styles.visualCard}>
+                <Image
+                  src={visuals.overviewImage.src}
+                  alt={visuals.overviewImage.alt}
+                  fill
+                  style={{ objectFit: 'cover' }}
+                  sizes="(max-width: 900px) 100vw, 45vw"
+                />
+              </div>
+            </div>
           </div>
         </section>
       )}
@@ -538,6 +675,20 @@ export default async function CategoryPage({ params }: Props) {
                   <div className={styles.processStepNum}>{step.num}</div>
                   <div className={styles.processStepTitle}>{step.title}</div>
                   <p className={styles.processStepDesc}>{step.desc}</p>
+                </div>
+              ))}
+            </div>
+            <div className={styles.processVisualGrid}>
+              {visuals.processGallery.map((item) => (
+                <div key={item.src} className={styles.processVisualCard}>
+                  <Image
+                    src={item.src}
+                    alt={item.alt}
+                    fill
+                    style={{ objectFit: 'cover' }}
+                    sizes="(max-width: 640px) 100vw, 33vw"
+                  />
+                  <span className={styles.processVisualCaption}>{item.caption}</span>
                 </div>
               ))}
             </div>
@@ -625,15 +776,28 @@ export default async function CategoryPage({ params }: Props) {
       {cc && cc.industries.length > 0 && (
         <section className={styles.sectionAlt} aria-labelledby="industries-heading">
           <div className="container">
-            <p className={styles.sectionLabel}>Serving</p>
-            <h2 className={styles.sectionHeading} id="industries-heading">Industries Served</h2>
-            <div className={styles.industriesGrid}>
-              {cc.industries.map((ind) => (
-                <span key={ind} className={styles.industryChip}>
-                  <Factory size={14} aria-hidden="true" />
-                  {ind}
-                </span>
-              ))}
+            <div className={styles.overviewSplit}>
+              <div>
+                <p className={styles.sectionLabel}>Serving</p>
+                <h2 className={styles.sectionHeading} id="industries-heading">Industries Served</h2>
+                <div className={styles.industriesGrid}>
+                  {cc.industries.map((ind) => (
+                    <span key={ind} className={styles.industryChip}>
+                      <Factory size={14} aria-hidden="true" />
+                      {ind}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className={styles.visualCard}>
+                <Image
+                  src={visuals.industryImage.src}
+                  alt={visuals.industryImage.alt}
+                  fill
+                  style={{ objectFit: 'cover' }}
+                  sizes="(max-width: 900px) 100vw, 45vw"
+                />
+              </div>
             </div>
           </div>
         </section>

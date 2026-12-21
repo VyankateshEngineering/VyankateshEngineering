@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronRight, FileCode, CheckSquare, Factory, ThermometerSnowflake, Wrench, ShieldCheck, Download, MessageSquare, ArrowRight } from 'lucide-react';
 import StructuredData from '@/components/common/StructuredData';
@@ -9,8 +10,8 @@ let rawUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vyankateshengg.com
 const baseUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshengg.com' : (rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`);
 
 export const metadata: Metadata = {
-  title: 'Why Choose Us | Precision Tooling',
-  description: 'Specialist manufacturer of die casting tooling. We offer custom manufacturing, 100% inspection, vacuum hardening, and full traceability.',
+  title: 'Why Choose Vyankatesh Engineering | Precision Die Casting Tooling Manufacturer India',
+  description: 'Why OEMs and foundries across Pune, Aurangabad, Maharashtra & India choose Vyankatesh Engineering: custom to drawing, 100% inspection, vacuum hardening, deep hole drilling & full batch traceability.',
   alternates: { canonical: `${baseUrl}/why-choose-us` },
   openGraph: {
     title: 'Why Choose Vyankatesh Engineering',
@@ -144,36 +145,54 @@ export default function WhyChooseUsPage() {
           
           <div className={styles.cardsGrid} style={{ marginTop: 'var(--space-10)' }}>
             <div className={styles.card}>
+              <div className={styles.cardMedia}>
+                <Image src="/gallery/set-inserts-front.png" alt="Custom precision inserts machined to drawing" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+              </div>
               <div className={styles.cardIcon} aria-hidden="true"><FileCode size={28} /></div>
               <h3 className={styles.cardTitle}>Custom to Your Drawing</h3>
               <p className={styles.cardBody}>Every component is manufactured to the customer&apos;s specific drawing, CAD file, or physical sample. We do not impose standard sizes or configurations.</p>
             </div>
             
             <div className={styles.card}>
+              <div className={styles.cardMedia}>
+                <Image src="/gallery/gdc-die-block.png" alt="DIN 1.2344 H-13 certified tool steel die blocks" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+              </div>
               <div className={styles.cardIcon} aria-hidden="true"><Factory size={28} /></div>
               <h3 className={styles.cardTitle}>In-House Material Procurement</h3>
               <p className={styles.cardBody}>We source premium DIN 1.2344 / H-13 billet. All raw materials are selected to guarantee precision shape, size, and long-lasting quality for critical applications.</p>
             </div>
             
             <div className={styles.card}>
+              <div className={styles.cardMedia}>
+                <Image src="/gallery/critical-inserts-set.png" alt="Vacuum hardened and nitrided tooling sets" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+              </div>
               <div className={styles.cardIcon} aria-hidden="true"><ThermometerSnowflake size={28} /></div>
               <h3 className={styles.cardTitle}>Certified Heat Treatment</h3>
               <p className={styles.cardBody}>Partnered with certified vacuum hardening experts. All processes are fully documented, with gas quench and double/triple tempering.</p>
             </div>
             
             <div className={styles.card}>
+              <div className={styles.cardMedia}>
+                <Image src="/facilities/quality-control.png" alt="100% pre-dispatch dimensional inspection lab" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+              </div>
               <div className={styles.cardIcon} aria-hidden="true"><CheckSquare size={28} /></div>
               <h3 className={styles.cardTitle}>100% Dimensional Inspection</h3>
               <p className={styles.cardBody}>Not sampling inspection — every single component is individually measured and recorded against the drawing tolerance.</p>
             </div>
             
             <div className={styles.card}>
+              <div className={styles.cardMedia}>
+                <Image src="/facilities/deep-hole-drilling.jpg" alt="Dedicated deep hole boring and engineering tooling consultation" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+              </div>
               <div className={styles.cardIcon} aria-hidden="true"><Wrench size={28} /></div>
               <h3 className={styles.cardTitle}>Engineering Consultation</h3>
               <p className={styles.cardBody}>For complex applications (deep hole boring, multi-function pins, loose-piece inserts), we provide design review input before manufacture.</p>
             </div>
             
             <div className={styles.card}>
+              <div className={styles.cardMedia}>
+                <Image src="/products/jet-cool-core-pins.png" alt="Fast turnaround replacement Jet Cool Core Pins" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+              </div>
               <div className={styles.cardIcon} aria-hidden="true"><ShieldCheck size={28} /></div>
               <h3 className={styles.cardTitle}>Fast Replacements</h3>
               <p className={styles.cardBody}>Dedicated in-house machining capacity means we can prioritise urgent replacement components to minimise your machine downtime.</p>

@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronRight, Car, Zap, Wrench, Factory, ShieldCheck, ArrowRight, Layers } from 'lucide-react';
 import StructuredData from '@/components/common/StructuredData';
@@ -9,8 +10,8 @@ let rawUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vyankateshengg.com
 const baseUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshengg.com' : (rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`);
 
 export const metadata: Metadata = {
-  title: 'Industries Served | Automotive and Engineering',
-  description: 'Vyankatesh Engineering supplies precision die casting tooling to the automotive, electrical, aerospace, and general engineering industries across India.',
+  title: 'Industries Served | Automotive, Electrical, Aerospace & Foundries — India',
+  description: 'Vyankatesh Engineering supplies custom DIN 1.2344 H-13 core pins, jet cool pins, HPDC/GDC/LPDC dies & shot sleeves to automotive, EV, electrical, aerospace, and die casting foundries across India.',
   alternates: { canonical: `${baseUrl}/industries` },
   openGraph: {
     title: 'Industries Served | Vyankatesh Engineering',
@@ -93,6 +94,9 @@ export default function IndustriesPage() {
                 <div className={styles.industryCardIcon} aria-hidden="true"><Car size={28} /></div>
                 <h3 className={styles.industryCardName}>Automotive & Commercial Vehicles</h3>
               </div>
+              <div className={styles.industryMedia}>
+                <Image src="/gallery/gdc-die.png" alt="Automotive HPDC and GDC die casting tooling" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+              </div>
               <div className={styles.industryCardBody}>
                 <p className={styles.industryCardDesc}>
                   The automotive sector demands the highest dimensional consistency and longest tool life from its die casting tooling. We serve automotive component manufacturers producing engine blocks, transmission housings, cylinder heads, chassis brackets, and structural components by HPDC, LPDC, and GDC processes. Our core pins, inserts, and dies are engineered to maintain dimensional accuracy across high-production volumes.
@@ -114,6 +118,9 @@ export default function IndustriesPage() {
                 <div className={styles.industryCardIcon} aria-hidden="true"><Zap size={28} /></div>
                 <h3 className={styles.industryCardName}>Electrical & Electronics</h3>
               </div>
+              <div className={styles.industryMedia}>
+                <Image src="/gallery/curve-insert-outside.png" alt="Precision electrical enclosure die casting insert" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+              </div>
               <div className={styles.industryCardBody}>
                 <p className={styles.industryCardDesc}>
                   Electrical enclosures, switchgear components, motor housings, and connector bodies are produced in large volumes by HPDC and GDC. These applications require precise cavity dimensions, smooth surface finish, and consistent dimensional repeatability. Vyankatesh Engineering&apos;s inserts and pins deliver the dimensional stability required for high-volume electrical component die casting.
@@ -132,6 +139,9 @@ export default function IndustriesPage() {
               <div className={styles.industryCardHeader}>
                 <div className={styles.industryCardIcon} aria-hidden="true"><ShieldCheck size={28} /></div>
                 <h3 className={styles.industryCardName}>Aerospace & Defence</h3>
+              </div>
+              <div className={styles.industryMedia}>
+                <Image src="/gallery/prototype-insert-fulll.jpeg" alt="Precision CMM-verified aerospace prototype insert" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
               </div>
               <div className={styles.industryCardBody}>
                 <p className={styles.industryCardDesc}>
@@ -152,6 +162,9 @@ export default function IndustriesPage() {
                 <div className={styles.industryCardIcon} aria-hidden="true"><Wrench size={28} /></div>
                 <h3 className={styles.industryCardName}>Industrial Machinery</h3>
               </div>
+              <div className={styles.industryMedia}>
+                <Image src="/gallery/gdc-die-block.png" alt="Industrial pump and gearbox GDC die casting tooling" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+              </div>
               <div className={styles.industryCardBody}>
                 <p className={styles.industryCardDesc}>
                   Pumps, compressors, gearboxes, and industrial housings require robust, dimensionally accurate die cast components. Vyankatesh Engineering manufactures the tooling for GDC and HPDC dies used in industrial machinery component production, with an emphasis on long die life and consistent cavity quality across production runs.
@@ -170,6 +183,9 @@ export default function IndustriesPage() {
               <div className={styles.industryCardHeader}>
                 <div className={styles.industryCardIcon} aria-hidden="true"><Factory size={28} /></div>
                 <h3 className={styles.industryCardName}>Die Casting Foundries</h3>
+              </div>
+              <div className={styles.industryMedia}>
+                <Image src="/products/core-pin-set.png" alt="Replacement core pins, sleeves, and inserts for foundries" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
               </div>
               <div className={styles.industryCardBody}>
                 <p className={styles.industryCardDesc}>
@@ -210,8 +226,11 @@ export default function IndustriesPage() {
                 ))}
               </ul>
             </div>
-            <div>
-               <div className={styles.darkCallout}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
+              <div className={styles.visualFrame}>
+                <Image src="/facilities/tool-room-new.jpg" alt="Dedicated Waluj MIDC Tool Room for custom industry tooling" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 45vw" />
+              </div>
+              <div className={styles.darkCallout}>
                 <div className={styles.darkCalloutIcon} aria-hidden="true"><Layers size={32} /></div>
                 <div>
                   <h3 className={styles.darkCalloutTitle}>Any Part. Any Drawing.</h3>
