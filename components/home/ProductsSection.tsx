@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, MessageSquare, ArrowRight, Loader2, Play, Pause } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MessageSquare, ArrowRight, Loader2, Play, Pause, ZoomIn } from 'lucide-react';
 import SectionTitle from '@/components/ui/SectionTitle';
 import ScrollReveal from '@/components/common/ScrollReveal';
 import { LinkButton } from '@/components/ui/Button';
@@ -51,6 +51,28 @@ export default function ProductsSection({ products: propProducts }: ProductsSect
   const [lightboxState, setLightboxState] = useState<{ images: string[], index: number } | null>(null);
   const touchStartX = useRef<number | null>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!lightboxState) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setLightboxState(null);
+      } else if (e.key === 'ArrowLeft' && lightboxState.images.length > 1) {
+        e.preventDefault();
+        setLightboxState((prev) =>
+          prev ? { ...prev, index: (prev.index - 1 + prev.images.length) % prev.images.length } : null
+        );
+      } else if (e.key === 'ArrowRight' && lightboxState.images.length > 1) {
+        e.preventDefault();
+        setLightboxState((prev) =>
+          prev ? { ...prev, index: (prev.index + 1) % prev.images.length } : null
+        );
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxState]);
 
   const scrollSlider = (direction: 'prev' | 'next') => {
     const el = sliderRef.current;
@@ -160,8 +182,10 @@ export default function ProductsSection({ products: propProducts }: ProductsSect
                  </div>
               ) : (
                 filtered.map(product => {
+                  const safeImages = Array.isArray(product.images) ? product.images : [];
+                  const imgUrls = safeImages.map((img) => img?.url).filter((u): u is string => Boolean(u));
                   const fallbackImage = 'data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22800%22%20height%3D%22600%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3Cpattern%20id%3D%22smallGrid%22%20width%3D%2220%22%20height%3D%2220%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M%2020%200%20L%200%200%200%2020%22%20fill%3D%22none%22%20stroke%3D%22%23e2e5ed%22%20stroke-width%3D%221%22%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%23f0f2f7%22%2F%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22url(%23smallGrid)%22%2F%3E%3C%2Fsvg%3E';
-                  const imageUrl = product.images?.[0]?.url || fallbackImage;
+                  const imageUrl = imgUrls[0] || fallbackImage;
                   const specList = getSpecsList(product.specs);
 
                   // Truncation & Expansion logic
@@ -184,14 +208,30 @@ export default function ProductsSection({ products: propProducts }: ProductsSect
                       key={product.id}
                       className={styles.card}
                     >
-                      <div 
-                        className={styles.imageWrap}
-                        onClick={() => setLightboxState({ images: product.images.map(img => img.url), index: 0 })}
-                        style={{ cursor: 'pointer' }}
-                        title="Tap or click to view full image"
-                      >
-                        <Image src={imageUrl} alt={product.name} fill quality={75} loading="lazy" className={`${styles.image} ${isContain ? styles.imageContain : ''}`} sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 380px" />
-                        <div className={styles.categoryBadge}>{product.category?.name || 'Uncategorized'}</div>
+                      <div className={styles.imageWrap}>
+                        <Link
+                          href={`/products/${product.slug}`}
+                          className={styles.imageLink}
+                          aria-label={`View ${product.name} specifications`}
+                        >
+                          <Image src={imageUrl} alt={product.name} fill quality={75} loading="lazy" className={`${styles.image} ${isContain ? styles.imageContain : ''}`} sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 380px" />
+                          <div className={styles.categoryBadge}>{product.category?.name || 'Uncategorized'}</div>
+                        </Link>
+                        {imgUrls.length > 0 && (
+                          <button
+                            type="button"
+                            className={styles.zoomBtn}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setLightboxState({ images: imgUrls, index: 0 });
+                            }}
+                            aria-label={`Zoom ${product.name} photo`}
+                            title="Zoom image"
+                          >
+                            <ZoomIn size={16} aria-hidden="true" />
+                          </button>
+                        )}
                       </div>
                       
                       <div className={styles.content}>

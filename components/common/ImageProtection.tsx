@@ -36,8 +36,9 @@ export default function ImageProtection() {
     observer.observe(document.body, { childList: true, subtree: true });
 
     const isProtectedPoint = (x: number, y: number, target: EventTarget | null): boolean => {
-      if (target instanceof HTMLElement) {
-        if (target.tagName === 'IMG' || target.tagName === 'PICTURE') return true;
+      if (target instanceof Element) {
+        const tag = target.tagName.toUpperCase();
+        if (tag === 'IMG' || tag === 'PICTURE') return true;
         if (target.closest('[data-protected-image="true"]')) return true;
       }
 
@@ -85,13 +86,17 @@ export default function ImageProtection() {
     const handleCopy = (e: ClipboardEvent) => {
       const target = e.target;
       if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
-      const sel = window.getSelection();
-      if (!sel || sel.rangeCount === 0) return;
-      const range = sel.getRangeAt(0);
-      const fragment = range.cloneContents();
-      if (fragment.querySelector('img, picture')) {
-        e.preventDefault();
-        showNotice();
+      try {
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0) return;
+        const range = sel.getRangeAt(0);
+        const fragment = range.cloneContents();
+        if (fragment.querySelector('img, picture')) {
+          e.preventDefault();
+          showNotice();
+        }
+      } catch {
+        // Ignore selection errors in constrained mobile WebViews
       }
     };
 

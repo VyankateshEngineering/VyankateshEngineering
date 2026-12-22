@@ -90,7 +90,7 @@ export default function Hero({ initialSlides }: HeroProps) {
             transition={{ duration: 0.45, ease: [0.25, 0.1, 0.25, 1] }}
           >
             <LinkButton
-              href={currentSlide.ctaLink?.replace('/parts-gallery', '#gallery') || '#gallery'}
+              href={currentSlide.ctaLink?.replace('/parts-gallery', '#gallery') || '#products'}
               size="xl"
               icon={<ArrowRight size={18} />}
               iconPosition="right"
@@ -127,7 +127,7 @@ export default function Hero({ initialSlides }: HeroProps) {
       </div>
 
       {/* ── Scroll Indicator ── */}
-      <div className={styles.scrollIndicator}>
+      <a href="#company" className={styles.scrollIndicator} aria-label="Scroll to company overview">
         <span className={styles.scrollText}>Scroll to explore</span>
         <motion.div
           animate={{ y: [0, 8, 0] }}
@@ -135,7 +135,7 @@ export default function Hero({ initialSlides }: HeroProps) {
         >
           <ChevronDown size={20} className={styles.scrollIcon} />
         </motion.div>
-      </div>
+      </a>
 
       {/* ── Slider Progress Indicators ── */}
       {slides.length > 1 && (

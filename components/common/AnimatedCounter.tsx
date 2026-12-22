@@ -23,6 +23,10 @@ function Counter({ value, suffix = '', prefix = '', duration = 2 }: { value: num
   const observed = useRef(false);
 
   useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') {
+      setCount(value);
+      return;
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && !observed.current) {

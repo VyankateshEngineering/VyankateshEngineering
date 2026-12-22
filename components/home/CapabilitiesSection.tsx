@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
 import SectionTitle from '@/components/ui/SectionTitle';
 import ScrollReveal from '@/components/common/ScrollReveal';
@@ -43,7 +44,7 @@ export default function CapabilitiesSection() {
               </ul>
 
               <div className={styles.imagesGrid}>
-                <div className={styles.imageWrap}>
+                <Link href="/products/gdc-die" className={styles.imageWrap} aria-label="View GDC Die Specifications">
                   <Image 
                     src="/gallery/gdc-die-block.png" 
                     alt="GDC Die Block" 
@@ -51,8 +52,8 @@ export default function CapabilitiesSection() {
                     className={styles.image} 
                     sizes="(max-width: 900px) 100vw, 50vw"
                   />
-                </div>
-                <div className={styles.imageWrap}>
+                </Link>
+                <Link href="/products/gdc-die" className={styles.imageWrap} aria-label="View GDC Die Assembly">
                   <Image 
                     src="/gallery/gdc-die.png" 
                     alt="GDC Die" 
@@ -60,8 +61,8 @@ export default function CapabilitiesSection() {
                     className={styles.image} 
                     sizes="(max-width: 900px) 50vw, 25vw"
                   />
-                </div>
-                <div className={styles.imageWrap}>
+                </Link>
+                <Link href="/products/profile-inserts" className={styles.imageWrap} aria-label="View Curve Insert Specifications">
                   <Image 
                     src="/gallery/curve-insert-outside.png" 
                     alt="Curve Insert" 
@@ -69,7 +70,7 @@ export default function CapabilitiesSection() {
                     className={styles.image} 
                     sizes="(max-width: 900px) 50vw, 25vw"
                   />
-                </div>
+                </Link>
               </div>
             </div>
           </ScrollReveal>
@@ -95,7 +96,7 @@ export default function CapabilitiesSection() {
               </ul>
 
               <div className={styles.imagesGrid}>
-                <div className={styles.imageWrap}>
+                <Link href="/products/core-pin" className={styles.imageWrap} aria-label="View Core Pin Specifications">
                   <Image 
                     src="/products/core-pin-set.png" 
                     alt="Core Pin Set" 
@@ -103,8 +104,8 @@ export default function CapabilitiesSection() {
                     className={styles.image} 
                     sizes="(max-width: 900px) 100vw, 50vw"
                   />
-                </div>
-                <div className={styles.imageWrap}>
+                </Link>
+                <Link href="/products/shot-sleeve" className={styles.imageWrap} aria-label="View Shot Sleeve Specifications">
                   <Image 
                     src="/products/shot-sleeve.png" 
                     alt="Shot Sleeve" 
@@ -112,8 +113,8 @@ export default function CapabilitiesSection() {
                     className={styles.image} 
                     sizes="(max-width: 900px) 50vw, 25vw"
                   />
-                </div>
-                <div className={styles.imageWrap}>
+                </Link>
+                <Link href="/products/sprue-bush-diffuser" className={styles.imageWrap} aria-label="View Sprue Bush Specifications">
                   <Image 
                     src="/products/sprue-bush.png" 
                     alt="Sprue Bush" 
@@ -121,7 +122,7 @@ export default function CapabilitiesSection() {
                     className={styles.image} 
                     sizes="(max-width: 900px) 50vw, 25vw"
                   />
-                </div>
+                </Link>
               </div>
             </div>
           </ScrollReveal>
@@ -130,7 +131,7 @@ export default function CapabilitiesSection() {
         {/* Full Scans / Brochures */}
         <ScrollReveal delay={0.6} direction="up">
           <div className={styles.scansGrid}>
-            <div className={styles.scanWrap}>
+            <Link href="/catalogue" className={styles.scanWrap} aria-label="View VMC Manufacturing Catalogue">
               <Image 
                 src="/catalogue/scan-1.png" 
                 alt="VMC Manufacturing Brochure Scan" 
@@ -138,8 +139,8 @@ export default function CapabilitiesSection() {
                 className={styles.scanImage} 
                 sizes="(max-width: 900px) 100vw, 50vw"
               />
-            </div>
-            <div className={styles.scanWrap}>
+            </Link>
+            <Link href="/catalogue" className={styles.scanWrap} aria-label="View Core Pin Catalogue">
               <Image 
                 src="/catalogue/scan-2.png" 
                 alt="Die Casting Core Pin Brochure Scan" 
@@ -147,7 +148,7 @@ export default function CapabilitiesSection() {
                 className={styles.scanImage} 
                 sizes="(max-width: 900px) 100vw, 50vw"
               />
-            </div>
+            </Link>
           </div>
         </ScrollReveal>
 

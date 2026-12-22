@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { ArrowRight, Wrench, Microscope, Factory, Cog, Zap, Target, Layers, Crosshair, ChevronLeft, ChevronRight } from 'lucide-react';
 import SectionTitle from '@/components/ui/SectionTitle';
 import ScrollReveal from '@/components/common/ScrollReveal';
@@ -125,7 +126,7 @@ export default function FacilitiesSection() {
 
         <div ref={sliderRef} className={styles.grid}>
           {FACILITIES.map((fac, i) => (
-            <div key={i} className={styles.card}>
+            <Link key={i} href="/manufacturing-process" className={styles.card}>
               <div className={`${styles.imageWrap} ${fac.contain ? styles.imageWrapContain : ''}`}>
                 <Image
                   src={fac.image}
@@ -145,7 +146,7 @@ export default function FacilitiesSection() {
                 <h3 className={styles.title}>{fac.title}</h3>
                 <p className={styles.desc}>{fac.desc}</p>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>

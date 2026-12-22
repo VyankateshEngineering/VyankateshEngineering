@@ -73,12 +73,14 @@
 }
 
 /* Make the first image span both columns for a nice layout */
-.imagesGrid > div:first-child {
+.imagesGrid > div:first-child,
+.imagesGrid > a:first-child {
   grid-column: 1 / -1;
   aspect-ratio: 16 / 9;
 }
 
 .imageWrap {
+  display: block;
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;

@@ -21,23 +21,13 @@ export default function ContactSection() {
   // Dynamically load Google reCAPTCHA v3 script only when form is interacted with
   useEffect(() => {
     if (!siteKey || !formFocused) return;
+    if (document.querySelector('script[src*="recaptcha/api.js"]')) return;
 
     const script = document.createElement('script');
     script.src = `https://www.google.com/recaptcha/api.js?render=${siteKey}`;
     script.async = true;
     script.defer = true;
     document.body.appendChild(script);
-
-    return () => {
-      const scriptTag = document.querySelector(`script[src*="recaptcha/api.js"]`);
-      if (scriptTag && scriptTag.parentNode) {
-        scriptTag.parentNode.removeChild(scriptTag);
-      }
-      const badge = document.querySelector('.grecaptcha-badge');
-      if (badge && badge.parentNode) {
-        badge.parentNode.removeChild(badge);
-      }
-    };
   }, [siteKey, formFocused]);
 
   const getCaptchaToken = (): Promise<string> => {

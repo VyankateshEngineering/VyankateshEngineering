@@ -173,7 +173,7 @@ export default function Footer() {
               <ul className={styles.footerLinks}>
                 {['Automotive & Commercial Vehicles', 'Electrical & Electronics', 'Aerospace & Defence', 'Industrial Machinery', 'Die Casting Foundries'].map((ind) => (
                   <li key={ind}>
-                    <span className={styles.footerLinkStatic}>{ind}</span>
+                    <Link href="/industries" className={styles.footerLink}>{ind}</Link>
                   </li>
                 ))}
               </ul>
