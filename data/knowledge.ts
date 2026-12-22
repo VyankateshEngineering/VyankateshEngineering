@@ -40,28 +40,28 @@ export const FALLBACK_KNOWLEDGE_ARTICLES: KnowledgeArticlePublic[] = [
       'Engineering guide to Jet Cool Core Pins: deep hole drilling down to 3 mm bore up to 600+ mm depth, ≤ 0.015 mm TIR concentricity, DIN 1.2344 H-13 wall thickness rules & HPDC cooling.',
     relatedProductSlugs: ['jet-cool-core-pin', 'jet-cool-profile-core-pin', 'jet-cooler'],
     content: `## Why Standard Solid Core Pins Fail in High-Thermal-Load HPDC Dies
-In High-Pressure Die Casting (HPDC) of aluminum alloys such as ADC12, LM24, and AlSi9Cu3, molten metal enters the cavity at 640–690 °C and high gate velocity. Long or slender solid core pins cannot dissipate heat fast enough between shots, causing pin tip temperatures to climb above 420–480 °C.
+In High-Pressure Die Casting (HPDC) of aluminum alloys such as ADC12, LM24, and A380 (molten liquidus ~580–615 °C, typical pouring/injection temperature ~640–690 °C), slender solid core pins located away from primary die waterlines rely solely on axial conduction back to the retainer bolster. Between rapid shot cycles, pin tip temperatures climb steadily.
 
-Excessive tip temperature drives three common foundry failures:
-- **Aluminum soldering**: Iron in H-13 steel diffuses with molten aluminum, welding casting skins onto the pin and causing drag marks or pin breakage during ejection.
-- **Shrinkage porosity**: Thick casting bosses surrounding an overheated core pin solidify last, creating internal shrinkage cavities detected during X-ray or machining.
-- **Cycle-time bottlenecks**: Foundries are forced to extend die-open spray cooling and dwell times simply to cool uncooled pins.
+Excessive pin tip temperature drives three common foundry failures:
+- **Die lube breakdown & aluminum soldering**: Most water-based die release films lose wetting stability above ~350–400 °C at the surface. Once bare H-13 steel contacts hot aluminum at elevated interfacial temperatures, iron and aluminum atoms inter-diffuse to form brittle Fe–Al intermetallic compounds (Fe2Al5, FeAl3), welding casting skins onto the pin and causing drag marks or pin fracture during ejection.
+- **Shrinkage porosity**: Thick casting bosses surrounding an overheated core pin solidify last after surrounding thinner ribs isolate them from feed metal, creating internal shrinkage voids detected during X-ray or finish machining.
+- **Cycle-time bottlenecks**: Foundries extend die-open spray cooling and dwell times simply to cool overheated uncooled pins.
 
 ## Twin-Spindle Deep Hole Drilling Specifications
-At Vyankatesh Engineering in India, our dedicated twin-spindle deep hole gun-drilling line machines precision concentric cooling bores directly through hardened-grade DIN 1.2344 / AISI H-13 billets prior to finish grinding:
+At Vyankatesh Engineering in India, our dedicated twin-spindle deep hole gun-drilling line machines precision concentric cooling bores directly through hardened-grade DIN 1.2344 / AISI H-13 stock prior to finish grinding:
 - **Minimum Bore Diameter**: 3.0 mm (up to 6.0+ mm depending on outer diameter)
 - **Drilling Depth Capacity**: Up to 600+ mm continuous straight bore
 - **Bore-to-OD Concentricity**: ≤ 0.015 mm TIR verified before final cylindrical grinding
-- **External OD Tolerance**: Ground to h6–h8 on Twin Fortuna cylindrical grinders
+- **External OD Tolerance**: Ground to ISO h6–h8 on Twin Fortuna cylindrical grinders
 
 ## Wall Thickness & Jet Tube Clearance Guidelines
 Maintaining uniform wall thickness around the internal cooling bore is essential so the pin resists both injection hydraulic shock and cyclic thermal stress:
-- Keep minimum radial wall thickness around the blind tip and cooling channel uniform by drilling before final OD finish-grinding, using the bore axis as the datum reference.
-- Size the stainless/brass internal fountain (jet) tube so pressurized coolant reaches within 3–6 mm of the blind pin tip, maximizing turbulent return flow along the annular gap.
-- Pair internal jet cooling with Vacuum Hardening (44–48 HRC) and Gas Nitriding (900–1200 HV surface) or PVD TiAlN coating for severe aluminum wash zones.
+- Drill the internal bore before final OD finish-grinding and reference the bore axis as the grinding datum to maintain concentric radial wall thickness along the working length.
+- Size the stainless or brass internal fountain (jet) tube near the blind tip while leaving adequate annular cross-sectional area so pressurized coolant maintains turbulent return flow without pressure-drop stagnation.
+- Pair internal jet cooling with Vacuum Hardening (44–48 HRC) and controlled Gas Nitriding (900–1200 HV surface) or PVD TiAlN coating for severe aluminum impingement zones.
 
-## Measurable Impact on Die Performance
-Properly cooled Jet Cool Core Pins typically lower pin operating temperatures by 80–150 °C, stabilize part dimensions across multi-cavity dies, cut release-agent spray volume near the core, and significantly extend pin life before thermal checking or washout.`,
+## Thermal & Operational Impact
+By removing heat through continuous forced convection inside the pin core rather than external water spray alone, Jet Cool Core Pins lower pin surface temperature back into the active window of die release lubricants, suppress Fe–Al intermetallic soldering, reduce shrinkage porosity around deep bosses, and stabilize multi-cavity press cycles.`,
     faqs: [
       {
         question: 'What is the smallest internal cooling hole you can drill in a Jet Cool Core Pin?',
@@ -106,14 +106,14 @@ If a core pin or cavity insert is too soft (< 42 HRC), high-velocity molten alum
 - Double or triple tempering stabilizes tempered martensite at **44–48 HRC** for HPDC/LPDC dies and inserts (or **60–62 HRC** when EN31/D2 wear pins are specified for non-thermal sliding applications).
 
 ### 2. Controlled Gas Nitriding (900–1200 HV)
-- Diffuses atomic nitrogen into the outer 0.08–0.15 mm layer to form ultra-hard alloy nitrides.
-- Eliminates cold-shut galling in ejector guides and drastically slows aluminum soldering on straight core pins and shot sleeves.
-- Brittle white-layer thickness must remain tightly controlled on sharp core edges to avoid micro-chipping.
+- Diffuses atomic nitrogen into the outer ~0.08–0.15 mm diffusion zone to form hard, thermally stable alloy nitrides in the Cr–Mo–V H-13 matrix.
+- Locks free surface iron into nitrides, lowering molten aluminum wetting and slowing Fe–Al intermetallic soldering while preventing galling on moving sleeves and guides.
+- In thermal-shock die cavities, the brittle compound ("white") layer at the extreme surface must be tightly minimized (typically limited to a few microns or suppressed) to prevent edge micro-chipping.
 
 ### 3. PVD Coating (TiN / TiAlN / CrN)
-- Applied cleanly after final Fortuna cylindrical grinding and Ra ≤ 0.4 μm polishing so coated dimensions hold h6–h8 tolerance without post-grind stripping.
-- **TiAlN** excels in direct molten aluminum impingement zones (high oxidation resistance up to ~800 °C).
-- **TiN & CrN** offer low coefficient of friction and reliable chemical barrier performance against aluminum adhesion and zinc wash.
+- Applied cleanly after final Fortuna cylindrical grinding and Ra ≤ 0.4 μm polishing so coated dimensions hold ISO h6–h8 tolerance without post-grind stripping (~2–4 μm typical PVD film thickness).
+- **TiAlN** forms a dense nanometer-scale aluminum oxide (Al2O3) passive surface barrier at elevated temperatures (oxidation resistance up to ~800 °C in air), making it highly effective against hot aluminum impingement and washout.
+- **TiN & CrN** provide low friction and chemical barrier protection in sliding, ejection, and lower-impingement casting zones.
 
 ## Practical Selection Rule
 For standard core pins and shot sleeves, Vacuum Hardening + Gas Nitriding provides unmatched value. For severe gate impingement, difficult draft angles (0.5°–1°), or sticky ADC12 cores, combine Vacuum Hardening + light nitriding duplex or PVD TiAlN.`,
@@ -148,14 +148,14 @@ For standard core pins and shot sleeves, Vacuum Hardening + Gas Nitriding provid
 Most unplanned HPDC machine downtime stems not from bulk steel failure, but from localized surface degradation on core pins, runner/gate profiles, and high-pressure sub-inserts. Knowing which failure mode is active tells your toolroom how to fix it permanently.
 
 ### Failure Mode 1: Aluminum Soldering
-- **Visual sign**: Silvery aluminum alloy welded onto pin tips or low-draft walls; casting pull/galling marks.
-- **Root cause**: Pin skin temperature exceeding ~450 °C + rough circumferential grind marks facing ejection direction + bare iron contact.
-- **Engineering fix**: Convert solid hot pins to **Jet Cool Core Pins** (deep hole drilled to ≤ 0.015 mm TIR), apply **axial draw-polishing**, and coat with **TiAlN PVD or controlled Gas Nitriding**.
+- **Visual sign**: Silvery aluminum alloy adhered onto pin tips or low-draft walls; casting drag or galling marks.
+- **Root cause**: Localized die-skin overheating (degrading release lubricant effectiveness above ~350–400 °C and accelerating Fe–Al intermetallic formation with molten Al at ~640–690 °C), combined with rough circumferential grind marks perpendicular to ejection direction on bare H-13 steel.
+- **Engineering fix**: Convert hot solid pins to **Jet Cool Core Pins** (deep hole drilled to ≤ 0.015 mm TIR), apply **axial draw-polishing**, and treat with **TiAlN PVD or controlled Gas Nitriding**.
 
 ### Failure Mode 2: Thermal Fatigue (Heat Checking)
-- **Visual sign**: Network of fine crocodile-skin cracks across cavity surfaces after 20k–60k shots.
-- **Root cause**: Extreme ΔT swing between molten shot (~670 °C) and external water spray quenching (~80 °C) on high-stress sharp corners.
-- **Engineering fix**: Specify genuine electro-slag remelted (ESR) / certified DIN 1.2344 H-13, optimize internal cooling channels to stabilize ΔT, and eliminate sharp EDM recast white layer via post-EDM stress relief and stone-polishing.
+- **Visual sign**: Network of fine crocodile-skin surface cracks radiating across cavity walls under high cumulative thermal shock cycles.
+- **Root cause**: Cyclic compressive-tensile thermal stress reversal at the die skin—during cavity fill the hot outer skin tries to expand against the cooler rigid bulk steel (compression), followed by rapid quenching from external die spray (high tensile peak stress), initiating cracks at sharp corners, EDM recast layers, or sulfide inclusions.
+- **Engineering fix**: Specify ultra-clean electro-slag remelted (ESR) / certified DIN 1.2344 H-13 (following NADCA #207 metallurgical cleanliness practices), stabilize ΔT with internal cooling, and strip brittle EDM recast white layer via finish-burn passes and stoning/polishing.
 
 ### Failure Mode 3: Gate Impingement & Washout
 - **Visual sign**: Cavitation pits and rounded edges directly opposite ingates.
@@ -194,9 +194,9 @@ Unlike High-Pressure Die Casting—where continuous hydraulic intensification pa
 Whenever a heavy boss, bearing housing, or valve seat freezes *after* surrounding thinner walls isolate it from feed metal, **macro-shrinkage porosity** forms—often exposed only after expensive CNC finish boring.
 
 ## Thermal Conductivity Advantage of Copper Chills
-Tool steel (DIN 1.2344 H-13) has a thermal conductivity near **25–29 W/m·K**. By contrast, precipitation-hardened copper alloys provide dramatically faster heat extraction:
-- **CuCrZr (Chromium-Zirconium Copper)**: ~300–320 W/m·K (>10× faster heat removal than H-13) with good mechanical strength and softening resistance.
-- **CuBe2 / C17200 (Beryllium Copper)**: High strength and hardness (up to ~36–40 HRC) alongside ~105–130 W/m·K conductivity for profile-bearing chill pockets where durability also matters.
+Quenched-and-tempered DIN 1.2344 H-13 tool steel has a thermal conductivity of approximately **25–29 W/m·K** across typical die operating temperatures (100–500 °C). Precipitation-hardened copper alloys provide substantially higher heat extraction:
+- **CuCrZr (UNS C18150 / CW106C Chromium-Zirconium Copper)**: **~320–350 W/m·K** thermal conductivity (~78–83 HRB hardness, softening resistance up to ~500 °C)—more than 10× higher thermal conductivity than H-13 steel for rapid chill extraction under moderate mechanical stress.
+- **CuBe2 (UNS C17200 / CW101C Beryllium Copper)**: **~105–130 W/m·K** thermal conductivity (~3–4× faster than H-13 steel) combined with high strength and aged hardness of **~36–42 HRC** (~1100–1400 MPa tensile strength) for wear-bearing profile pockets and heavy-duty thermal pins. (CuBe2 contains beryllium and is machined using wet cutting and controlled local fume/dust extraction.)
 
 ## Engineering Rules for Reliable Chill Pockets
 - **Precision Pocket Fit**: Chill inserts must seat flush against their H-13 die pockets (machined on our Haas VF-4 & STM VL850 VMCs and verified via blue-matching) so air gaps don't block heat flow into the cooling lines behind the chill.
@@ -206,7 +206,7 @@ Tool steel (DIN 1.2344 H-13) has a thermal conductivity near **25–29 W/m·K**.
       {
         question: 'When should I choose CuCrZr over CuBe2 for a copper chill?',
         answer:
-          'Choose CuCrZr when maximum thermal conductivity (~300+ W/m·K) is the top priority to quench a deep isolated boss. Choose CuBe2 when the chill forms a precision wear-bearing profile cavity requiring both boosted heat transfer and higher surface hardness.',
+          'Choose CuCrZr (~320–350 W/m·K) when maximum thermal conductivity is the primary requirement to freeze an isolated thick boss under moderate contact stress. Choose CuBe2 (~105–130 W/m·K, ~36–42 HRC) when the chill forms an active wear-bearing profile cavity or plunger interface requiring both high hardness and faster heat extraction than H-13 steel.',
       },
       {
         question: 'Do you supply complete GDC and LPDC die assemblies with chills fitted?',
@@ -230,13 +230,13 @@ Tool steel (DIN 1.2344 H-13) has a thermal conductivity near **25–29 W/m·K**.
       'Best practices for DIN 1.2344 H-13 HPDC shot sleeves: bore honing concentricity, plunger tip running clearance, thermal bending mitigation & gas nitriding.',
     relatedProductSlugs: ['shot-sleeve', 'sprue-bush-diffuser', 'side-core-holder'],
     content: `## Why the Shot Sleeve Dictates Casting Porosity & Machine Health
-The HPDC shot sleeve endures severe asymmetric thermal loading: molten aluminum at ~670 °C sits along the bottom half of the bore while the top stays much cooler. Over thousands of cycles, uneven expansion causes slight upward bowing ("banana" effect), accelerating localized bottom-wall erosion directly beneath the pouring hole.
+A horizontal cold-chamber HPDC shot sleeve endures severe asymmetric thermal loading: molten aluminum (~640–690 °C) pools along the bottom inner quadrant during dosing and slow-shot phases while the upper wall remains substantially cooler. The vertical temperature gradient causes differential axial thermal expansion—inducing sleeve axis bowing ("banana" distortion) and accelerating localized erosion directly beneath the pouring hole.
 
 ## Precision Manufacture & Bore Honing Sequence
 To ensure smooth plunger travel without aluminum flash bypass:
 - **Material & Hardening**: Machined from ultrasonic-tested DIN 1.2344 / H-13 forgings, vacuum hardened to **44–48 HRC** for shock resistance and minimum out-of-roundness distortion.
-- **Precision Grinding & Bore Honing**: Outside mounting diameters are finish-ground on Twin Fortuna cylindrical grinders concentric to the honed internal ID (**≤ 0.015 mm** coaxiality, **Ra ≤ 0.2–0.4 μm** cross-hatch bore finish).
-- **Surface Hardening**: Controlled gas nitriding (**900–1200 HV** internal bore case) resists abrasive aluminum oxide scoring and copper-beryllium plunger tip galling.
+- **Precision Grinding & Bore Honing**: Outside mounting diameters are finish-ground on Twin Fortuna cylindrical grinders concentric to the honed internal ID (**≤ 0.015 mm** coaxiality, **Ra 0.2–0.4 μm** cross-hatch bore finish).
+- **Surface Hardening**: Controlled gas nitriding (**900–1200 HV** surface hardness) resists abrasive aluminum oxide scoring and copper-alloy plunger tip galling.
 
 ## Matching Plunger Clearance & Pouring Alignment
 - Keep concentric alignment between the fixed die platen sleeve pocket, shot sleeve ID, and plunger rod to avoid side-loading the bore.
@@ -245,12 +245,12 @@ To ensure smooth plunger travel without aluminum flash bypass:
       {
         question: 'Can you manufacture custom HPDC shot sleeves to customer machine drawings?',
         answer:
-          'Yes. Every shot sleeve, water-cooled jacketed sleeve, and sprue bush is machined strictly to customer drawing—covering Bühler, Toshiba, Frech, Toyo, LK, and domestic cold-chamber HPDC machines.',
+          'Yes. Every shot sleeve, water-cooled sleeve, and sprue bush is machined strictly to customer drawing for cold-chamber HPDC machines.',
       },
       {
         question: 'What surface finish is achieved inside your honed shot sleeves?',
         answer:
-          'Internal bores are fine-honed to Ra ≤ 0.2–0.4 μm and concentricity ≤ 0.015 mm relative to the platen mounting OD, with gas nitriding options up to 900–1200 HV.',
+          'Internal bores are fine-honed to Ra 0.2–0.4 μm and concentricity ≤ 0.015 mm relative to the platen mounting OD, with gas nitriding options up to 900–1200 HV.',
       },
     ],
   },
@@ -311,9 +311,9 @@ Each batch dispatches with a signed Final Inspection Report (FIR), hardness veri
       'Explore why automotive and EV high-pressure die casters replace solid H-13 pins with deep-hole drilled Jet Cool Core Pins (3 mm+ bore, ≤ 0.015 mm TIR) to stop soldering.',
     relatedProductSlugs: ['jet-cool-core-pin', 'jet-cool-profile-core-pin', 'jet-cooler'],
     content: `## Deeper Castings and Tighter Thermal Budgets in Modern HPDC
-Electric-vehicle motor housings, inverter enclosures, and multi-rib automotive brackets demand deep blind bosses sitting right beside thick mounting flanges. Traditional solid DIN 1.2344 H-13 pins running in these pockets sit far away from main die water lines—causing pin tips to overheat within the first few hundred shots.
+Electric-vehicle motor housings, inverter enclosures, and multi-rib automotive brackets demand deep blind bosses sitting directly beside thick mounting flanges. Traditional solid DIN 1.2344 H-13 pins running in these pockets sit far from primary die water lines, causing pin temperatures to climb continuously across consecutive shots.
 
-When pin tip temperatures cross ~450 °C, aluminum begins soldering onto the pin shoulder. Press operators compensate by cranking up die spray time, which wastes release agent, introduces steam-related surface blistering, and slows every machine cycle by precious seconds.
+Once hot pin surfaces exceed the stable operating limit of water-based release lubricants (~350–400 °C) and bare steel meets molten aluminum (~640–690 °C), Fe–Al intermetallic soldering builds up on the pin shoulder. Press operators often increase die-spray dwell to compensate, wasting release agent, raising steam-porosity risk, and lengthening cycle times.
 
 ## What Changes When You Add Internal Jet Cooling
 Replacing a hot solid pin with a twin-spindle deep-hole gun-drilled **Jet Cool Core Pin** delivers pressurized coolant right inside the pin core—turning the pin itself into an active heat exchanger:
@@ -353,8 +353,8 @@ In many cases, foundries do not need to redesign the entire mold block to switch
     seoDescription:
       'Learn how 100% inspection of every core pin, insert, and shot sleeve prevents multi-cavity press stoppage and assembly mismatch on foundry floors.',
     relatedProductSlugs: ['core-pin', 'profile-inserts', 'shot-sleeve'],
-    content: `## One Out-of-Tolerance Pin Stops an Entire 800-Tonne Press
-Standard commercial fasteners work fine with AQL spot-sampling—a defective bolt costs almost nothing to discard. Precision die casting tooling is completely different. When an 8-cavity die block goes into the toolroom for preventive maintenance, every single core pin shoulder, locating dowel, and profile insert must slide cleanly into hardened pockets.
+    content: `## One Out-of-Tolerance Pin Stops a Multi-Cavity Die Press
+Standard commercial fasteners work fine with AQL spot-sampling—a defective bolt costs almost nothing to discard. Precision die casting tooling is completely different. When a multi-cavity die block goes into the toolroom for preventive maintenance, every single core pin shoulder, locating dowel, and profile insert must fit precisely into hardened pockets.
 
 If a batch passed "2-out-of-20" sampling inspection yet a single uninspected pin ran +0.025 mm oversize on the collar—or had uneven TIR runout—toolmakers only discover it half-way through reassembly:
 - The press sits idle while replacement parts are expedited or hand-reworked.
@@ -394,10 +394,10 @@ The real metric for a tooling supplier is not unit price per pin—it is drop-in
       'Discover how controlled Electronica ZNC EDM finishing and axial polishing remove brittle recast layers so TiAlN and TiN PVD coatings bond longer on H-13 inserts.',
     relatedProductSlugs: ['hpdc-insert', 'profile-inserts', 'sub-insert'],
     content: `## Coating Is Only as Strong as the Substrate Directly Beneath It
-Many foundries invest in premium PVD coatings such as **TiAlN** or **TiN** on complex HPDC profile inserts, only to watch the coating flake off around gate fillets after just 10,000–15,000 shots. Usually the coating chemistry isn't to blame—the EDM recast layer underneath it is.
+Foundries frequently specify PVD coatings such as **TiAlN** or **TiN** on complex HPDC profile inserts, yet premature coating flaking still occurs near high-velocity ingate fillets during service. In many cases the coating chemistry isn't to blame—the EDM recast layer underneath it is.
 
 ## The Trap of Brittle EDM Recast ("White Layer")
-When aggressive sinker or wire EDM sparks erode hardened H-13 steel, molten micro-pools rapidly quench in dielectric fluid, forming a fragile, carbon-enriched "white layer" riddled with tensile micro-cracks. If you apply a hard ceramic PVD coating directly onto unremoved recast layer, molten aluminum impact causes that brittle crust to fracture cleanly—taking the PVD film with it.
+When high-energy sinker or wire EDM sparks erode hardened H-13 steel, molten micro-pools rapidly quench in dielectric fluid, forming a fragile, carbon-enriched "white layer" containing tensile micro-cracks. If a thin (~2–4 μm) ceramic PVD film is deposited over unremoved recast layer, cyclic thermal shock and molten aluminum impact fracture that brittle crust—stripping the PVD barrier away with it.
 
 ## How Proper Machining Sequence Solves Premature Flaking
 At Vyankatesh Engineering, intricate cavity inserts move through a disciplined four-step surface sequence:
