@@ -23,23 +23,23 @@ const baseUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshe
 const pageUrl = `${baseUrl}/about`;
 
 export const metadata: Metadata = {
-  title: 'About Vyankatesh Engineering | 20+ Years Die Casting Tooling Manufacturer India',
+  title: 'About Us — Die Tooling India',
   description:
-    'Vyankatesh Engineering — specialist die casting tooling manufacturer in India. 20+ years in core pins, deep hole drilled jet cool pins, inserts, GDC/LPDC dies, Haas/STM VMC & Fortuna grinding.',
+    '20+ years manufacturing DIN 1.2344 H-13 core pins, jet cool pins, inserts & GDC/LPDC dies in India with VMC, EDM, grinding & 100% QC inspection.',
   alternates: { canonical: pageUrl },
   openGraph: {
-    title: 'About Vyankatesh Engineering | Precision Die Casting Tooling Manufacturer',
+    title: 'About Us — Die Tooling India | Vyankatesh Engineering',
     description:
-      'Learn how Vyankatesh Engineering built 20+ years of expertise in precision die casting tooling — core pins, inserts, dies, heat treatment, nitriding and 100% pre-dispatch inspection in India.',
+      '20+ years manufacturing DIN 1.2344 H-13 core pins, jet cool pins, inserts & GDC/LPDC dies in India with VMC, EDM, grinding & 100% QC inspection.',
     url: pageUrl,
     type: 'website',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Vyankatesh Engineering — About Us' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'About Vyankatesh Engineering | Precision Die Casting Tooling Manufacturer',
+    title: 'About Us — Die Tooling India | Vyankatesh Engineering',
     description:
-      'Learn how Vyankatesh Engineering built 20+ years of expertise in precision die casting tooling — core pins, inserts, dies, heat treatment, nitriding and 100% pre-dispatch inspection in India.',
+      '20+ years manufacturing DIN 1.2344 H-13 core pins, jet cool pins, inserts & GDC/LPDC dies in India with VMC, EDM, grinding & 100% QC inspection.',
     images: ['/og-image.jpg'],
   },
 };

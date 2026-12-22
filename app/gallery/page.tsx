@@ -15,20 +15,23 @@ let rawUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vyankateshengg.com
 const baseUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshengg.com' : (rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`);
 
 export const metadata: Metadata = {
-  title: 'Parts Gallery | Core Pins, Inserts, Dies & Shot Sleeves India',
-  description: 'Explore precision-manufactured core pins, jet cool pins, profile inserts, HPDC cavity inserts, GDC/LPDC dies & shot sleeves crafted in Waluj MIDC, Chhatrapati Sambhajinagar (Aurangabad), Maharashtra.',
+  title: 'Precision Parts Gallery',
+  description:
+    'Explore precision H-13 core pins, jet cool pins, profile inserts, HPDC/GDC/LPDC dies & shot sleeves manufactured and 100% inspected in India.',
   alternates: { canonical: `${baseUrl}/gallery` },
   openGraph: {
-    title: 'Parts Gallery | Vyankatesh Engineering',
-    description: 'Explore our precision die casting tooling portfolio — core pins, inserts, dies, and accessories manufactured at Waluj MIDC.',
+    title: 'Precision Parts Gallery | Vyankatesh Engineering',
+    description:
+      'Explore precision H-13 core pins, jet cool pins, profile inserts, HPDC/GDC/LPDC dies & shot sleeves manufactured and 100% inspected in India.',
     url: `${baseUrl}/gallery`,
     type: 'website',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Vyankatesh Engineering Parts Gallery' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Parts Gallery | Vyankatesh Engineering',
-    description: 'Explore our precision die casting tooling portfolio — core pins, inserts, dies, and accessories manufactured at Waluj MIDC.',
+    title: 'Precision Parts Gallery | Vyankatesh Engineering',
+    description:
+      'Explore precision H-13 core pins, jet cool pins, profile inserts, HPDC/GDC/LPDC dies & shot sleeves manufactured and 100% inspected in India.',
     images: ['/og-image.jpg'],
   },
 };

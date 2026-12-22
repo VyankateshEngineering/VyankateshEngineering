@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { prisma } from '@/lib/db';
 import { products as fallbackProducts } from '@/data/products';
 import { settings } from '@/data/settings';
+import { buildBoundedDescription, buildBoundedTitle } from '@/lib/seo';
 import StructuredData from '@/components/common/StructuredData';
 import ImageWatermark from '@/components/common/ImageWatermark';
 import CatalogueDownloadButton from '@/components/common/CatalogueDownloadButton';
@@ -384,33 +385,33 @@ const DEFAULT_CATEGORY_VISUAL = CATEGORY_VISUALS.inserts;
 
 const CATEGORY_SEO: Record<string, { title: string; description: string; keywords: string[] }> = {
   pins: {
-    title: 'Core Pins & Jet Cool Core Pins Manufacturer India | Deep Hole Drilled H-13',
+    title: 'Core Pins & Jet Cool Pins India | Vyankatesh',
     description:
-      'Custom DIN 1.2344 H-13 core pins, deep hole drilled jet cool core pins, and profile pins manufactured in Waluj MIDC, Chhatrapati Sambhajinagar (Aurangabad), India.',
+      'Custom DIN 1.2344 H-13 core pins, twin-spindle deep-hole drilled jet cool core pins & profile pins ground to h6–h8 tolerances in India.',
     keywords: ['Core Pin Manufacturer India', 'Jet Cool Core Pin Manufacturer', 'Deep Hole Drilled Core Pins', 'Die Casting Pins Maharashtra'],
   },
   inserts: {
-    title: 'HPDC Inserts & Profile Inserts Manufacturer India | Die Casting Tooling',
+    title: 'HPDC & Profile Inserts India | Vyankatesh',
     description:
-      'Precision VMC, ZNC EDM, and wire EDM die casting inserts — profile inserts, HPDC cavity inserts, sub inserts, and prototype inserts made in Waluj MIDC, Aurangabad.',
+      'Precision Haas/STM VMC, Electronica ZNC EDM & wire EDM cavity inserts — profile, HPDC, sub & prototype inserts vacuum-hardened in India.',
     keywords: ['Profile Inserts Manufacturer India', 'HPDC Insert Manufacturer', 'Die Casting Inserts Maharashtra', 'GDC Inserts India'],
   },
   dies: {
-    title: 'HPDC, GDC & LPDC Dies Manufacturer India | Precision Die Casting Moulds',
+    title: 'HPDC, GDC & LPDC Dies India | Vyankatesh',
     description:
-      'Complete custom HPDC dies, Gravity Die Casting (GDC) dies, and Low Pressure Die Casting (LPDC) dies manufactured on Haas/STM VMCs and blue-matched in India.',
-    keywords: ['HPDC Die Manufacturer India', 'GDC Die Manufacturer', 'LPDC Die Manufacturer Maharashtra', 'Die Casting Moulds Aurangabad'],
+      'Complete custom HPDC, Gravity (GDC) & Low-Pressure (LPDC) permanent dies machined on Haas/STM VMCs and blue-matched in India.',
+    keywords: ['HPDC Die Manufacturer India', 'GDC Die Manufacturer', 'LPDC Die Manufacturer Maharashtra', 'Die Casting Moulds India'],
   },
   cooling: {
-    title: 'Jet Cooler & Copper Chills Manufacturer India | Die Thermal Management',
+    title: 'Jet Coolers & Copper Chills India | Vyankatesh',
     description:
-      'Beryllium copper chills and 4-variant die casting jet coolers engineered for hot-spot thermal control in HPDC and GDC molds across India.',
+      'CuCrZr & CuBe2 copper chills and 4-variant die casting jet coolers engineered for targeted hot-spot thermal control in HPDC & GDC dies.',
     keywords: ['Jet Cooler Manufacturer India', 'Copper Chills Die Casting', 'Die Casting Cooling Systems Maharashtra'],
   },
   accessories: {
-    title: 'Shot Sleeves, Sprue Bush & Side Core Holders Manufacturer India',
+    title: 'Shot Sleeves & Sprue Bushes India | Vyankatesh',
     description:
-      'Precision-honed DIN 1.2344 H-13 shot sleeves, sprue bushes & diffusers, and side core holders for HPDC die casting machines across India.',
+      'Precision bore-honed DIN 1.2344 H-13 shot sleeves, sprue bushes, diffusers & side core holders for HPDC die casting machines in India.',
     keywords: ['Shot Sleeve Manufacturer India', 'Sprue Bush Diffuser Manufacturer', 'Side Core Holder HPDC India'],
   },
 };
@@ -422,34 +423,35 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const cc = category.content;
   const customSeo = CATEGORY_SEO[slug];
-  const title = customSeo?.title || `${category.name} Manufacturer India | Precision Die Casting Tooling`;
-  const description =
-    customSeo?.description ||
-    (cc
-      ? cc.intro.substring(0, 155) + '...'
-      : `Browse precision-engineered ${category.name.toLowerCase()} for die casting and industrial manufacturing from Vyankatesh Engineering, Waluj MIDC, Aurangabad, India.`);
+  const finalTitle = buildBoundedTitle(customSeo?.title, category.name);
+  const description = buildBoundedDescription(
+    customSeo?.description || cc?.intro,
+    `Custom ${category.name} engineered in DIN 1.2344 H-13 with 100% dimensional inspection in India.`
+  );
   let rawUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vyankateshengg.com';
   const safeUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshengg.com' : (rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`);
   const url = `${safeUrl}/categories/${slug}`;
 
   return {
-    title,
+    title: { absolute: finalTitle },
     description,
     keywords: [
       ...(customSeo?.keywords || []),
       category.name,
       `${category.name} India`,
       'Vyankatesh Engineering',
-      'Waluj MIDC Aurangabad',
     ],
     alternates: { canonical: url },
     openGraph: {
-      title, description, url, type: 'website',
-      images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: title }],
+      title: finalTitle,
+      description,
+      url,
+      type: 'website',
+      images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: finalTitle }],
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: finalTitle,
       description,
       images: ['/og-image.jpg'],
     },

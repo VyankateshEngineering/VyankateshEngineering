@@ -34,7 +34,7 @@ const siteUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshe
 
 export const metadata: Metadata = {
   title: {
-    default: 'Vyankatesh Engineering | Core Pins, Jet Cool Pins, Dies & Shot Sleeves Manufacturer India',
+    default: 'Vyankatesh Engineering | Core Pins & Die Tooling India',
     template: '%s | Vyankatesh Engineering',
   },
   description: settings.globalSeoDesc,
@@ -75,7 +75,7 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_IN',
     url: siteUrl,
-    title: 'Vyankatesh Engineering | Precision Die Casting Tooling Manufacturer',
+    title: 'Vyankatesh Engineering | Core Pins & Die Tooling India',
     description: settings.globalSeoDesc,
     siteName: settings.companyName,
     images: [
@@ -89,7 +89,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Vyankatesh Engineering | Precision Die Casting Tooling Manufacturer',
+    title: 'Vyankatesh Engineering | Core Pins & Die Tooling India',
     description: settings.globalSeoDesc,
     images: [`${siteUrl}/og-image.jpg`],
     creator: '@VyankateshEngg',

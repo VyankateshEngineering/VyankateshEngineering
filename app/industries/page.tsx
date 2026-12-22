@@ -11,20 +11,23 @@ let rawUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vyankateshengg.com
 const baseUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshengg.com' : (rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`);
 
 export const metadata: Metadata = {
-  title: 'Industries Served | Automotive, Electrical, Aerospace & Foundries — India',
-  description: 'Vyankatesh Engineering supplies custom DIN 1.2344 H-13 core pins, jet cool pins, HPDC/GDC/LPDC dies & shot sleeves to automotive, EV, electrical, aerospace, and die casting foundries across India.',
+  title: 'Industries Served India',
+  description:
+    'Custom DIN 1.2344 H-13 core pins, jet cool pins, HPDC/GDC/LPDC dies & shot sleeves for automotive, EV, electrical, aerospace & foundries in India.',
   alternates: { canonical: `${baseUrl}/industries` },
   openGraph: {
-    title: 'Industries Served | Vyankatesh Engineering',
-    description: 'Precision die casting tooling for automotive, electrical, and engineering sectors.',
+    title: 'Industries Served India | Vyankatesh Engineering',
+    description:
+      'Custom DIN 1.2344 H-13 core pins, jet cool pins, HPDC/GDC/LPDC dies & shot sleeves for automotive, EV, electrical, aerospace & foundries in India.',
     url: `${baseUrl}/industries`,
     type: 'website',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Vyankatesh Engineering Industries Served' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Industries Served | Vyankatesh Engineering',
-    description: 'Precision die casting tooling for automotive, electrical, and engineering sectors.',
+    title: 'Industries Served India | Vyankatesh Engineering',
+    description:
+      'Custom DIN 1.2344 H-13 core pins, jet cool pins, HPDC/GDC/LPDC dies & shot sleeves for automotive, EV, electrical, aerospace & foundries in India.',
     images: ['/og-image.jpg'],
   },
 };

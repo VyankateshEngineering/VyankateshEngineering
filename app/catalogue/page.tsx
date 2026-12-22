@@ -31,23 +31,23 @@ const baseUrl = rawUrl.includes('vyankateshengg.com')
   : `https://${rawUrl}`;
 
 export const metadata: Metadata = {
-  title: 'Product Catalogue & Engineering Spec Sheet | Die Casting Tooling — India',
+  title: 'Tooling Catalogue & Specs',
   description:
-    'Browse complete DIN 1.2344 H-13 technical specifications, in-house Haas/STM VMC, Electronica ZNC EDM, twin-spindle deep hole drilling & Fortuna grinding capabilities, and unlock our full PDF tooling catalogue.',
+    'Browse DIN 1.2344 H-13 tooling specifications, VMC/EDM/deep-hole drilling machinery & 18 product lines, and request the engineering PDF catalogue.',
   alternates: { canonical: `${baseUrl}/catalogue` },
   openGraph: {
-    title: 'Product Catalogue & Technical Standards | Vyankatesh Engineering',
+    title: 'Tooling Catalogue & Specs | Vyankatesh Engineering',
     description:
-      'Complete engineering specifications for core pins, deep hole drilled jet cool pins, HPDC/GDC/LPDC dies, profile inserts & shot sleeves.',
+      'Browse DIN 1.2344 H-13 tooling specifications, VMC/EDM/deep-hole drilling machinery & 18 product lines, and request the engineering PDF catalogue.',
     url: `${baseUrl}/catalogue`,
     type: 'website',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Vyankatesh Engineering Product Catalogue' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Product Catalogue & Technical Standards | Vyankatesh Engineering',
+    title: 'Tooling Catalogue & Specs | Vyankatesh Engineering',
     description:
-      'Technical specifications, tolerances, metallurgy standards & gated PDF catalogue from Vyankatesh Engineering.',
+      'Browse DIN 1.2344 H-13 tooling specifications, VMC/EDM/deep-hole drilling machinery & 18 product lines, and request the engineering PDF catalogue.',
     images: ['/og-image.jpg'],
   },
 };

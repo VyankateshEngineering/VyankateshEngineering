@@ -8,6 +8,7 @@ import ImageWatermark from '@/components/common/ImageWatermark';
 import CatalogueDownloadButton from '@/components/common/CatalogueDownloadButton';
 import { LinkButton } from '@/components/ui/Button';
 import { getKnowledgeArticleBySlug, getKnowledgeArticles } from '@/lib/knowledge';
+import { buildBoundedDescription, buildBoundedTitle } from '@/lib/seo';
 import { products as fallbackProducts } from '@/data/products';
 import styles from '../../(authority)/authority.module.css';
 import kStyles from '../knowledge.module.css';
@@ -38,15 +39,18 @@ export async function generateMetadata({
   }
 
   const pageUrl = `${baseUrl}/knowledge/${article.slug}`;
-  const title = article.seoTitle || `${article.title} | Vyankatesh Engineering`;
-  const description = article.seoDescription || article.excerpt;
+  const finalTitle = buildBoundedTitle(article.seoTitle, article.title);
+  const description = buildBoundedDescription(
+    article.seoDescription || article.excerpt,
+    'Engineering guidance on DIN 1.2344 H-13 die casting tooling from Vyankatesh Engineering, India.'
+  );
 
   return {
-    title,
+    title: { absolute: finalTitle },
     description,
     alternates: { canonical: pageUrl },
     openGraph: {
-      title,
+      title: finalTitle,
       description,
       url: pageUrl,
       type: 'article',
@@ -61,7 +65,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: finalTitle,
       description,
     },
   };

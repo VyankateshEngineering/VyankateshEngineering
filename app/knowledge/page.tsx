@@ -19,14 +19,14 @@ const baseUrl = rawUrl.includes('vyankateshengg.com')
 const pageUrl = `${baseUrl}/knowledge`;
 
 export const metadata: Metadata = {
-  title: 'Knowledge Hub & Engineering Blog | Die Casting Tooling Guides — Vyankatesh Engineering',
+  title: 'Knowledge Hub & Tech Blog',
   description:
-    'Die casting tooling blog & engineering guides: Jet Cool Core Pins (deep hole drilling), DIN 1.2344 H-13 heat treatment & PVD coatings, EV tooling trends, HPDC soldering prevention & 100% QC metrology.',
+    'Die casting tooling blog & engineering guides on Jet Cool Core Pins, deep hole drilling, DIN 1.2344 H-13 heat treatment, PVD coatings & tolerances.',
   alternates: { canonical: pageUrl },
   openGraph: {
-    title: 'Knowledge Hub & Blog | Vyankatesh Engineering',
+    title: 'Knowledge Hub & Tech Blog | Vyankatesh Engineering',
     description:
-      'Editorial articles and technical reference guides on HPDC, GDC, LPDC dies, core pins, metallurgy, and precision machining.',
+      'Die casting tooling blog & engineering guides on Jet Cool Core Pins, deep hole drilling, DIN 1.2344 H-13 heat treatment, PVD coatings & tolerances.',
     url: pageUrl,
     type: 'website',
     images: [
@@ -40,9 +40,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Knowledge Hub & Blog | Vyankatesh Engineering',
+    title: 'Knowledge Hub & Tech Blog | Vyankatesh Engineering',
     description:
-      'Editorial blog & technical guides on DIN 1.2344 H-13 core pins, deep hole gun drilling, heat treatment & HPDC/GDC die life.',
+      'Die casting tooling blog & engineering guides on Jet Cool Core Pins, deep hole drilling, DIN 1.2344 H-13 heat treatment, PVD coatings & tolerances.',
   },
 };
 

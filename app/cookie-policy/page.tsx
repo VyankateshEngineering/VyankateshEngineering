@@ -15,7 +15,7 @@ const baseUrl = rawUrl.includes('vyankateshengg.com')
 export const metadata: Metadata = {
   title: 'Cookie Policy',
   description:
-    'Cookie Policy for Vyankatesh Engineering detailing essential security cookies and optional analytics cookies.',
+    'Cookie Policy for Vyankatesh Engineering explaining essential reCAPTCHA security cookies, catalogue access tokens, and optional analytics cookies.',
   alternates: { canonical: `${baseUrl}/cookie-policy` },
 };
 

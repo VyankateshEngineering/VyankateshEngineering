@@ -23,23 +23,23 @@ const baseUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshe
 const pageUrl = `${baseUrl}/quality`;
 
 export const metadata: Metadata = {
-  title: 'Quality Assurance & 100% Inspection | Die Casting Tooling — Waluj MIDC, India',
+  title: 'Quality & 100% Inspection',
   description:
-    '6-stage quality assurance at Vyankatesh Engineering, Waluj MIDC, Chhatrapati Sambhajinagar (Aurangabad): DIN 1.2344 H-13 mill certs, bore concentricity (≤ 0.015mm TIR), vacuum hardening Rockwell checks, CMM gauging, VMC blue matching & 100% pre-dispatch inspection.',
+    '6-stage die casting tooling QC in India: certified H-13 mill certs, ≤ 0.015 mm TIR bore checks, 44–48 HRC vacuum hardening, CMM & 100% inspection.',
   alternates: { canonical: pageUrl },
   openGraph: {
-    title: 'Quality Assurance | 100% Inspection Process | Vyankatesh Engineering',
+    title: 'Quality & 100% Inspection | Vyankatesh Engineering',
     description:
-      'Our 6-stage quality process covers raw material certification, CNC in-process gauging, Rockwell hardness testing, CMM dimensional inspection, and 100% pre-dispatch verification on every die casting tooling component.',
+      '6-stage die casting tooling QC in India: certified H-13 mill certs, ≤ 0.015 mm TIR bore checks, 44–48 HRC vacuum hardening, CMM & 100% inspection.',
     url: pageUrl,
     type: 'website',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Vyankatesh Engineering — Quality Assurance' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Quality Assurance | 100% Inspection Process | Vyankatesh Engineering',
+    title: 'Quality & 100% Inspection | Vyankatesh Engineering',
     description:
-      'Our 6-stage quality process covers raw material certification, CNC in-process gauging, Rockwell hardness testing, CMM dimensional inspection, and 100% pre-dispatch verification on every die casting tooling component.',
+      '6-stage die casting tooling QC in India: certified H-13 mill certs, ≤ 0.015 mm TIR bore checks, 44–48 HRC vacuum hardening, CMM & 100% inspection.',
     images: ['/og-image.jpg'],
   },
 };

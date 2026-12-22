@@ -19,14 +19,14 @@ const rawUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vyankateshengg.c
 const baseUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshengg.com' : (rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`);
 
 export const metadata: Metadata = {
-  title: 'Core Pins, Jet Cool Pins, Dies & Shot Sleeves Manufacturer India | Vyankatesh Engineering',
+  title: { absolute: 'Vyankatesh Engineering | Core Pins & Die Tooling India' },
   description:
-    'Leading die casting tooling manufacturer in India — DIN 1.2344 H-13 core pins, jet cool core pins, deep hole drilling, profile inserts, HPDC/GDC/LPDC dies & shot sleeves. 20+ years, 100% inspected.',
+    'DIN 1.2344 H-13 core pins, deep-hole jet cool pins, HPDC/GDC/LPDC dies, inserts & shot sleeves manufactured in India. 20+ years, 100% inspected.',
   alternates: { canonical: baseUrl },
   openGraph: {
-    title: 'Vyankatesh Engineering | Core Pins, Dies, Inserts & Shot Sleeves Manufacturer India',
+    title: 'Vyankatesh Engineering | Core Pins & Die Tooling India',
     description:
-      '20+ years of precision die casting tooling in India — core pins, jet cool pins (deep hole drilled), inserts, HPDC/GDC/LPDC dies & shot sleeves. Vacuum hardened, nitrided, PVD coated, 100% inspected.',
+      'DIN 1.2344 H-13 core pins, deep-hole jet cool pins, HPDC/GDC/LPDC dies, inserts & shot sleeves manufactured in India. 20+ years, 100% inspected.',
     url: baseUrl,
     type: 'website',
     locale: 'en_IN',
@@ -35,8 +35,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Vyankatesh Engineering | Core Pins, Dies & Die Casting Tooling India',
-    description: 'Core pins, jet cool pins, deep hole drilling, profile inserts, HPDC/LPDC/GDC dies & shot sleeves — 100% inspected, custom to drawing across India.',
+    title: 'Vyankatesh Engineering | Core Pins & Die Tooling India',
+    description:
+      'DIN 1.2344 H-13 core pins, deep-hole jet cool pins, HPDC/GDC/LPDC dies, inserts & shot sleeves manufactured in India. 20+ years, 100% inspected.',
     images: [`${baseUrl}/og-image.jpg`],
   },
   robots: {

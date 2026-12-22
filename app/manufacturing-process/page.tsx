@@ -11,20 +11,23 @@ let rawUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vyankateshengg.com
 const baseUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshengg.com' : (rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`);
 
 export const metadata: Metadata = {
-  title: 'Manufacturing Process | CNC, VMC, ZNC EDM, Deep Hole Drilling & Grinding — Waluj MIDC',
-  description: 'End-to-end die casting tooling manufacturing in Waluj MIDC, Chhatrapati Sambhajinagar (Aurangabad), Maharashtra: Haas/STM VMC, Electronica ZNC EDM, deep hole gun drilling for Jet Cool Core Pins, and Fortuna cylindrical grinding.',
+  title: 'Manufacturing & Machining',
+  description:
+    'In-house Haas & STM VMC, Electronica ZNC EDM, twin-spindle deep hole drilling & Fortuna grinding for DIN 1.2344 H-13 die casting tooling in India.',
   alternates: { canonical: `${baseUrl}/manufacturing-process` },
   openGraph: {
-    title: 'Manufacturing Process | Vyankatesh Engineering',
-    description: 'Explore our complete in-house manufacturing capabilities for precision die casting tooling.',
+    title: 'Manufacturing & Machining | Vyankatesh Engineering',
+    description:
+      'In-house Haas & STM VMC, Electronica ZNC EDM, twin-spindle deep hole drilling & Fortuna grinding for DIN 1.2344 H-13 die casting tooling in India.',
     url: `${baseUrl}/manufacturing-process`,
     type: 'website',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Vyankatesh Engineering Manufacturing Process' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Manufacturing Process | Vyankatesh Engineering',
-    description: 'Explore our complete in-house manufacturing capabilities for precision die casting tooling.',
+    title: 'Manufacturing & Machining | Vyankatesh Engineering',
+    description:
+      'In-house Haas & STM VMC, Electronica ZNC EDM, twin-spindle deep hole drilling & Fortuna grinding for DIN 1.2344 H-13 die casting tooling in India.',
     images: ['/og-image.jpg'],
   },
 };

@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { prisma } from '@/lib/db';
 import { products as fallbackProducts } from '@/data/products';
 import { settings } from '@/data/settings';
+import { buildBoundedDescription, buildBoundedTitle } from '@/lib/seo';
 import StructuredData from '@/components/common/StructuredData';
 import ImageWatermark from '@/components/common/ImageWatermark';
 import CatalogueDownloadButton from '@/components/common/CatalogueDownloadButton';
@@ -102,14 +103,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await getProduct(slug) as (ReturnType<typeof toAppProduct> & { seoTitle?: string; seoDescription?: string }) | null;
   if (!product) return {};
 
-  const title =
-    product.seoTitle?.trim() ||
-    `${product.name} Manufacturer & Supplier India | DIN 1.2344 H-13`;
-  const rawDesc = (product.seoDescription?.trim() || product.overview || product.description).replace(/<[^>]*>?/gm, '');
-  const fallbackMeta = `${product.name} custom manufactured in Waluj MIDC, Chhatrapati Sambhajinagar (Aurangabad), Maharashtra, India. ${rawDesc}`;
-  const description = product.seoDescription?.trim()
-    ? rawDesc
-    : (fallbackMeta.length > 160 ? fallbackMeta.substring(0, 157) + '...' : fallbackMeta);
+  const finalTitle = buildBoundedTitle(product.seoTitle, product.name);
+  const rawDesc = (product.seoDescription?.trim() || product.description || product.overview || '').replace(/<[^>]*>?/gm, '');
+  const description = buildBoundedDescription(
+    rawDesc,
+    `Custom DIN 1.2344 H-13 ${product.name.toLowerCase()} manufactured in India with 44–48 HRC vacuum hardening and 100% inspection.`
+  );
   let rawUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vyankateshengg.com';
   const safeUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshengg.com' : (rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`);
   const url = `${safeUrl}/products/${product.slug}`;
@@ -117,25 +116,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const imageUrl = rawImage.startsWith('http') ? rawImage : `${safeUrl}${rawImage}`;
 
   return {
-    title,
+    title: { absolute: finalTitle },
     description,
     keywords: [
       product.name,
       `${product.name} manufacturer`,
       `${product.name} manufacturer India`,
-      `${product.name} supplier Maharashtra`,
-      `${product.name} Aurangabad`,
-      `${product.name} Chhatrapati Sambhajinagar`,
+      `${product.name} supplier India`,
       `${product.category.name} manufacturer`,
       ...(product.industries || []),
       'die casting tooling',
       'DIN 1.2344 H-13',
       'Vyankatesh Engineering',
-      'Waluj MIDC',
     ],
     alternates: { canonical: url },
     openGraph: {
-      title,
+      title: finalTitle,
       description,
       url,
       type: 'article',
@@ -143,7 +139,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: finalTitle,
       description,
       images: [imageUrl],
     },

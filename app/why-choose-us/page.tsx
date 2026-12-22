@@ -12,20 +12,23 @@ let rawUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vyankateshengg.com
 const baseUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshengg.com' : (rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`);
 
 export const metadata: Metadata = {
-  title: 'Why Choose Vyankatesh Engineering | Precision Die Casting Tooling Manufacturer India',
-  description: 'Why OEMs and foundries across Pune, Aurangabad, Maharashtra & India choose Vyankatesh Engineering: custom to drawing, 100% inspection, vacuum hardening, deep hole drilling & full batch traceability.',
+  title: 'Why Choose Our Tooling',
+  description:
+    'Custom-to-drawing DIN 1.2344 H-13 core pins, deep-hole gun drilling, certified vacuum hardening, fast replacements & 100% inspection across India.',
   alternates: { canonical: `${baseUrl}/why-choose-us` },
   openGraph: {
-    title: 'Why Choose Vyankatesh Engineering',
-    description: 'We are a specialist manufacturer of die casting tooling, offering unmatched precision and strictly managed capability.',
+    title: 'Why Choose Our Tooling | Vyankatesh Engineering',
+    description:
+      'Custom-to-drawing DIN 1.2344 H-13 core pins, deep-hole gun drilling, certified vacuum hardening, fast replacements & 100% inspection across India.',
     url: `${baseUrl}/why-choose-us`,
     type: 'website',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Why Choose Vyankatesh Engineering' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Why Choose Vyankatesh Engineering',
-    description: 'We are a specialist manufacturer of die casting tooling, offering unmatched precision and strictly managed capability.',
+    title: 'Why Choose Our Tooling | Vyankatesh Engineering',
+    description:
+      'Custom-to-drawing DIN 1.2344 H-13 core pins, deep-hole gun drilling, certified vacuum hardening, fast replacements & 100% inspection across India.',
     images: ['/og-image.jpg'],
   },
 };
