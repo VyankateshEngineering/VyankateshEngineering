@@ -227,7 +227,7 @@ a.footerContactItem:hover { color: var(--neutral-0); }
   .ctaText { min-width: 0; width: 100%; }
   .ctaInner { flex-direction: column; text-align: center; gap: var(--space-5); }
   .ctaActions { width: 100%; justify-content: center; flex-direction: column; }
-  .ctaActions a { width: 100%; max-width: 320px; justify-content: center; }
+  .ctaActions a, .ctaActions button { width: 100%; max-width: 320px; justify-content: center; }
   .footerMain { padding: var(--space-10) 0; }
   .footerGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-4); }
   .footerCol { gap: var(--space-3); }

@@ -157,23 +157,26 @@ export default function CataloguePrintPage() {
             <h2 className={styles.sectionTitle}>Infrastructure & Quality</h2>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8mm' }}>
               <div>
-                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--neutral-900)', textTransform: 'uppercase' }}>Machining</h3>
+                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--neutral-900)', textTransform: 'uppercase' }}>Machining &amp; Tooling</h3>
                 <ul style={{ lineHeight: 1.8, paddingLeft: '1.2rem', marginBottom: '1.5rem', color: 'var(--neutral-700)' }}>
-                  <li style={{ listStyleType: 'square' }}>VMC (Vertical Machining Centers)</li>
-                  <li style={{ listStyleType: 'square' }}>CNC Turning Centers</li>
-                  <li style={{ listStyleType: 'square' }}>EDM & Wire Cut</li>
-                  <li style={{ listStyleType: 'square' }}>Surface Grinding</li>
+                  <li style={{ listStyleType: 'square' }}>Haas VF-4 &amp; STM VL850 VMC Centers</li>
+                  <li style={{ listStyleType: 'square' }}>Multi-Axis CNC Turning Centers</li>
+                  <li style={{ listStyleType: 'square' }}>Electronica ELTECH-D 400 ZNC &amp; Wire EDM</li>
+                  <li style={{ listStyleType: 'square' }}>Twin-Spindle Deep Hole Drilling (Jet Cool Pins)</li>
+                  <li style={{ listStyleType: 'square' }}>Twin Fortuna Cylindrical &amp; BMT Surface Grinding</li>
                 </ul>
-                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--neutral-900)', textTransform: 'uppercase' }}>Quality Control</h3>
+                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--neutral-900)', textTransform: 'uppercase' }}>Quality &amp; Traceability</h3>
                 <ul style={{ lineHeight: 1.8, paddingLeft: '1.2rem', color: 'var(--neutral-700)' }}>
-                  <li style={{ listStyleType: 'square' }}>CMM (Coordinate Measuring Machine)</li>
-                  <li style={{ listStyleType: 'square' }}>Profile Projector</li>
-                  <li style={{ listStyleType: 'square' }}>Hardness Testers</li>
+                  <li style={{ listStyleType: 'square' }}>100% CMM &amp; Bore Concentricity (≤ 0.015mm TIR)</li>
+                  <li style={{ listStyleType: 'square' }}>VMC Prussian Blue Matching &amp; Honing (Ra ≤ 0.4μm)</li>
+                  <li style={{ listStyleType: 'square' }}>Rockwell Hardness Testing (44–48 HRC) Every Batch</li>
+                  <li style={{ listStyleType: 'square' }}>Laser Engraving &amp; Full Batch Traceability</li>
                 </ul>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8mm' }}>
-                 <img src="/facilities/vmc-machining-new.jpg" alt="VMC" style={{ width: '100%', height: '70mm', objectFit: 'contain', background: '#ffffff', borderRadius: '4px' }} />
-                 <img src="/facilities/quality-control.png" alt="Quality Control" style={{ width: '100%', height: '70mm', objectFit: 'cover', borderRadius: '4px' }} />
+                 <img src="/facilities/vmc-machining-new.jpg" alt="Haas and STM VMC Machining" style={{ width: '100%', height: '56mm', objectFit: 'contain', background: '#ffffff', borderRadius: '4px' }} />
+                 <img src="/facilities/deep-hole-drilling.jpg" alt="Twin-spindle Deep Hole Drilling" style={{ width: '100%', height: '56mm', objectFit: 'cover', borderRadius: '4px' }} />
+                 <img src="/facilities/quality-control.png" alt="Quality Control and CMM Inspection" style={{ width: '100%', height: '56mm', objectFit: 'cover', borderRadius: '4px' }} />
               </div>
             </div>
           </div>
@@ -275,13 +278,13 @@ export default function CataloguePrintPage() {
             
             <div className={styles.contactGrid}>
               <div className={styles.contactBlock}>
-                <h3>Work Address</h3>
-                <p>C-106, Waluj MIDC,<br/>Chhatrapati Sambhajinagar,<br/>Maharashtra, India</p>
+                <h3>Factory Address</h3>
+                <p>C-Sector, Near More Chowk,<br/>Waluj MIDC, Chhatrapati Sambhajinagar,<br/>Maharashtra – 431136, India.</p>
               </div>
               
               <div className={styles.contactBlock}>
-                <h3>Registered Address</h3>
-                <p>C-252/3, Waluj MIDC,<br/>Chhatrapati<br/>Sambhajinagar,<br/>Maharashtra, India</p>
+                <h3>Service Coverage</h3>
+                <p>Pan-India OEM &amp; Foundry Supply<br/>Chhatrapati Sambhajinagar, Pune,<br/>Mumbai, Chennai, Bengaluru &amp; Export</p>
               </div>
 
               <div className={styles.contactBlock}>

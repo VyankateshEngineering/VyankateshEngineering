@@ -249,7 +249,7 @@
     margin-inline: auto;
   }
   .actions { justify-content: center; width: 100%; flex-direction: column; gap: var(--space-3); }
-  .actions a { width: 100%; justify-content: center; max-width: 340px; }
+  .actions a, .actions button { width: 100%; justify-content: center; max-width: 340px; }
   .progressContainer {
     bottom: 14px;
     right: auto;

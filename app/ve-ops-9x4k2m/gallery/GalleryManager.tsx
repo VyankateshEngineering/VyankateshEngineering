@@ -3,6 +3,7 @@
 import { useState, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Edit3, Trash2, Upload } from "lucide-react";
+import { applyOption2WatermarkToFile } from "@/lib/client/watermarkUpload";
 import {
   createGalleryImage,
   updateGalleryImage,
@@ -80,8 +81,9 @@ export default function GalleryManager({
       return;
     }
     setUploading(true);
+    const watermarkedFile = await applyOption2WatermarkToFile(file);
     const fd = new FormData();
-    fd.set("file", file);
+    fd.set("file", watermarkedFile);
     fd.set("title", title);
     fd.set("alt", alt);
     fd.set("caption", caption);
@@ -142,7 +144,8 @@ export default function GalleryManager({
         setError("Replacement file must be 5MB or less.");
         return;
       }
-      fd.set("file", file);
+      const watermarkedFile = await applyOption2WatermarkToFile(file);
+      fd.set("file", watermarkedFile);
     }
     try {
       const res = await updateGalleryImage(editingId, fd);

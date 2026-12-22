@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
 import SectionTitle from '@/components/ui/SectionTitle';
 import ScrollReveal from '@/components/common/ScrollReveal';
+import ImageWatermark from '@/components/common/ImageWatermark';
 import styles from './CapabilitiesSection.module.css';
 
 export default function CapabilitiesSection() {
@@ -44,7 +45,7 @@ export default function CapabilitiesSection() {
               </ul>
 
               <div className={styles.imagesGrid}>
-                <Link href="/products/gdc-die" className={styles.imageWrap} aria-label="View GDC Die Specifications">
+                <Link href="/products/gdc-die" className={styles.imageWrap} aria-label="View GDC Die Specifications" data-protected-image="true">
                   <Image 
                     src="/gallery/gdc-die-block.png" 
                     alt="GDC Die Block" 
@@ -52,8 +53,9 @@ export default function CapabilitiesSection() {
                     className={styles.image} 
                     sizes="(max-width: 900px) 100vw, 50vw"
                   />
+                  <ImageWatermark variant="card" />
                 </Link>
-                <Link href="/products/gdc-die" className={styles.imageWrap} aria-label="View GDC Die Assembly">
+                <Link href="/products/gdc-die" className={styles.imageWrap} aria-label="View GDC Die Assembly" data-protected-image="true">
                   <Image 
                     src="/gallery/gdc-die.png" 
                     alt="GDC Die" 
@@ -61,8 +63,9 @@ export default function CapabilitiesSection() {
                     className={styles.image} 
                     sizes="(max-width: 900px) 50vw, 25vw"
                   />
+                  <ImageWatermark variant="card" />
                 </Link>
-                <Link href="/products/profile-inserts" className={styles.imageWrap} aria-label="View Curve Insert Specifications">
+                <Link href="/products/profile-inserts" className={styles.imageWrap} aria-label="View Curve Insert Specifications" data-protected-image="true">
                   <Image 
                     src="/gallery/curve-insert-outside.png" 
                     alt="Curve Insert" 
@@ -70,6 +73,7 @@ export default function CapabilitiesSection() {
                     className={styles.image} 
                     sizes="(max-width: 900px) 50vw, 25vw"
                   />
+                  <ImageWatermark variant="card" />
                 </Link>
               </div>
             </div>
@@ -96,7 +100,7 @@ export default function CapabilitiesSection() {
               </ul>
 
               <div className={styles.imagesGrid}>
-                <Link href="/products/core-pin" className={styles.imageWrap} aria-label="View Core Pin Specifications">
+                <Link href="/products/core-pin" className={styles.imageWrap} aria-label="View Core Pin Specifications" data-protected-image="true">
                   <Image 
                     src="/products/core-pin-set.png" 
                     alt="Core Pin Set" 
@@ -104,8 +108,9 @@ export default function CapabilitiesSection() {
                     className={styles.image} 
                     sizes="(max-width: 900px) 100vw, 50vw"
                   />
+                  <ImageWatermark variant="card" />
                 </Link>
-                <Link href="/products/shot-sleeve" className={styles.imageWrap} aria-label="View Shot Sleeve Specifications">
+                <Link href="/products/shot-sleeve" className={styles.imageWrap} aria-label="View Shot Sleeve Specifications" data-protected-image="true">
                   <Image 
                     src="/products/shot-sleeve.png" 
                     alt="Shot Sleeve" 
@@ -113,8 +118,9 @@ export default function CapabilitiesSection() {
                     className={styles.image} 
                     sizes="(max-width: 900px) 50vw, 25vw"
                   />
+                  <ImageWatermark variant="card" />
                 </Link>
-                <Link href="/products/sprue-bush-diffuser" className={styles.imageWrap} aria-label="View Sprue Bush Specifications">
+                <Link href="/products/sprue-bush-diffuser" className={styles.imageWrap} aria-label="View Sprue Bush Specifications" data-protected-image="true">
                   <Image 
                     src="/products/sprue-bush.png" 
                     alt="Sprue Bush" 
@@ -122,6 +128,7 @@ export default function CapabilitiesSection() {
                     className={styles.image} 
                     sizes="(max-width: 900px) 50vw, 25vw"
                   />
+                  <ImageWatermark variant="card" />
                 </Link>
               </div>
             </div>

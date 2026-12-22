@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import StructuredData from '@/components/common/StructuredData';
+import ImageWatermark from '@/components/common/ImageWatermark';
 import { LinkButton } from '@/components/ui/Button';
 import {
   ChevronRight,
@@ -331,8 +332,9 @@ export default function QualityPage() {
           >
             {/* Core Pins */}
             <div>
-              <div className={styles.inspectThumb}>
+              <div className={styles.inspectThumb} data-protected-image="true">
                 <Image src="/products/core-pin-set.png" alt="Core Pins & Jet Cool Pins inspection" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 25vw" />
+                <ImageWatermark variant="card" />
               </div>
               <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'var(--text-lg)', color: 'var(--neutral-900)', marginBottom: 'var(--space-5)', paddingBottom: 'var(--space-3)', borderBottom: '2px solid var(--primary-500)' }}>
                 Core Pins &amp; Jet Cool Pins
@@ -349,8 +351,9 @@ export default function QualityPage() {
 
             {/* Inserts */}
             <div>
-              <div className={styles.inspectThumb}>
+              <div className={styles.inspectThumb} data-protected-image="true">
                 <Image src="/products/fixed-insert.png" alt="Profile & HPDC Inserts inspection" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 25vw" />
+                <ImageWatermark variant="card" />
               </div>
               <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'var(--text-lg)', color: 'var(--neutral-900)', marginBottom: 'var(--space-5)', paddingBottom: 'var(--space-3)', borderBottom: '2px solid var(--primary-500)' }}>
                 Profile &amp; HPDC Inserts
@@ -367,8 +370,9 @@ export default function QualityPage() {
 
             {/* Dies */}
             <div>
-              <div className={styles.inspectThumb}>
+              <div className={styles.inspectThumb} data-protected-image="true">
                 <Image src="/gallery/gdc-die-block.png" alt="GDC & LPDC Dies inspection" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 25vw" />
+                <ImageWatermark variant="card" />
               </div>
               <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'var(--text-lg)', color: 'var(--neutral-900)', marginBottom: 'var(--space-5)', paddingBottom: 'var(--space-3)', borderBottom: '2px solid var(--primary-500)' }}>
                 GDC &amp; LPDC Dies
@@ -385,8 +389,9 @@ export default function QualityPage() {
 
             {/* Shot Sleeves */}
             <div>
-              <div className={styles.inspectThumb}>
+              <div className={styles.inspectThumb} data-protected-image="true">
                 <Image src="/products/shot-sleeve.png" alt="Shot Sleeves inspection" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 25vw" />
+                <ImageWatermark variant="card" />
               </div>
               <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'var(--text-lg)', color: 'var(--neutral-900)', marginBottom: 'var(--space-5)', paddingBottom: 'var(--space-3)', borderBottom: '2px solid var(--primary-500)' }}>
                 Shot Sleeves

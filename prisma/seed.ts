@@ -402,7 +402,7 @@ async function main() {
   const geo = extractGeoFromMapEmbed(settings.mapEmbedUrl);
   const addressJson: Prisma.InputJsonValue = {
     full: settings.address,
-    street: "C-sector Near more Chowk, Waluj MIDC -431136",
+    street: "C-Sector, Near More Chowk, Waluj MIDC",
     locality: "Chhatrapati Sambhajinagar",
     region: "Maharashtra",
     postalCode: "431136",

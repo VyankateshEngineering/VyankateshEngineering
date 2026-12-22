@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import StructuredData from '@/components/common/StructuredData';
+import CatalogueDownloadButton from '@/components/common/CatalogueDownloadButton';
+import ImageWatermark from '@/components/common/ImageWatermark';
 import { LinkButton } from '@/components/ui/Button';
 import {
   ChevronRight,
@@ -10,7 +12,6 @@ import {
   ShieldCheck,
   Cpu,
   CheckCircle2,
-  Download,
   MessageSquare,
   MapPin,
   ArrowRight,
@@ -22,14 +23,14 @@ const baseUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshe
 const pageUrl = `${baseUrl}/about`;
 
 export const metadata: Metadata = {
-  title: 'About Vyankatesh Engineering | 20+ Years Die Casting Tooling — Waluj MIDC, Aurangabad',
+  title: 'About Vyankatesh Engineering | 20+ Years Die Casting Tooling Manufacturer India',
   description:
-    'Vyankatesh Engineering — specialist die casting tooling manufacturer in Waluj MIDC, Chhatrapati Sambhajinagar (Aurangabad), Maharashtra, India. 20+ years in core pins, deep hole drilled jet cool pins, inserts, GDC/LPDC dies, Haas/STM VMC & Fortuna grinding.',
+    'Vyankatesh Engineering — specialist die casting tooling manufacturer in India. 20+ years in core pins, deep hole drilled jet cool pins, inserts, GDC/LPDC dies, Haas/STM VMC & Fortuna grinding.',
   alternates: { canonical: pageUrl },
   openGraph: {
     title: 'About Vyankatesh Engineering | Precision Die Casting Tooling Manufacturer',
     description:
-      'Learn how Vyankatesh Engineering built 20+ years of expertise in precision die casting tooling — core pins, inserts, dies, heat treatment, nitriding and 100% pre-dispatch inspection at our Waluj MIDC facility.',
+      'Learn how Vyankatesh Engineering built 20+ years of expertise in precision die casting tooling — core pins, inserts, dies, heat treatment, nitriding and 100% pre-dispatch inspection in India.',
     url: pageUrl,
     type: 'website',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Vyankatesh Engineering — About Us' }],
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'About Vyankatesh Engineering | Precision Die Casting Tooling Manufacturer',
     description:
-      'Learn how Vyankatesh Engineering built 20+ years of expertise in precision die casting tooling — core pins, inserts, dies, heat treatment, nitriding and 100% pre-dispatch inspection at our Waluj MIDC facility.',
+      'Learn how Vyankatesh Engineering built 20+ years of expertise in precision die casting tooling — core pins, inserts, dies, heat treatment, nitriding and 100% pre-dispatch inspection in India.',
     images: ['/og-image.jpg'],
   },
 };
@@ -61,15 +62,15 @@ const organizationSchema = {
   url: baseUrl,
   '@id': `${baseUrl}/#organization`,
   description:
-    'Precision manufacturer of die casting tooling components — core pins, profile inserts, HPDC inserts, shot sleeves, sprue bushes, GDC dies, LPDC dies, and copper chills. Located in Waluj MIDC, Chhatrapati Sambhajinagar, Maharashtra.',
+    'Precision manufacturer of die casting tooling components — core pins, profile inserts, HPDC inserts, shot sleeves, sprue bushes, GDC dies, LPDC dies, and copper chills in India.',
   foundingLocation: {
     '@type': 'Place',
-    name: 'Waluj MIDC, Chhatrapati Sambhajinagar, Maharashtra, India',
+    name: 'Chhatrapati Sambhajinagar, Maharashtra, India',
   },
   email: 'sales.vyankateshengg@gmail.com',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: 'C-252/3, Waluj MIDC',
+    streetAddress: 'C-Sector, Near More Chowk, Waluj MIDC',
     addressLocality: 'Chhatrapati Sambhajinagar',
     addressRegion: 'Maharashtra',
     postalCode: '431136',
@@ -187,11 +188,10 @@ export default function AboutPage() {
           </h1>
           <p className={styles.heroSubtitle}>
             Over 20 years of focused expertise in precision die casting tooling — core pins, inserts,
-            dies, shot sleeves, and accessories — manufactured with precision at our Waluj MIDC
-            facility in Chhatrapati Sambhajinagar, Maharashtra.
+            dies, shot sleeves, and cooling systems — manufactured in-house in India to exacting OEM tolerances.
           </p>
           <div className={styles.heroBadges}>
-            <span className={styles.heroBadge}><MapPin size={14} aria-hidden="true" /> Waluj MIDC, Maharashtra</span>
+            <span className={styles.heroBadge}><MapPin size={14} aria-hidden="true" /> Maharashtra, India</span>
             <span className={styles.heroBadge}><ShieldCheck size={14} aria-hidden="true" /> MSME Registered</span>
             <span className={styles.heroBadge}><Factory size={14} aria-hidden="true" /> MIDC Registered</span>
             <span className={styles.heroBadge}><Clock size={14} aria-hidden="true" /> 20+ Years Experience</span>
@@ -227,7 +227,7 @@ export default function AboutPage() {
                 rigorous sequence and shipped with 100% dimensional inspection records.
               </p>
             </div>
-            <div style={{ position: 'relative', width: '100%', aspectRatio: '4/3', borderRadius: 'var(--radius-lg)', overflow: 'hidden', backgroundColor: 'var(--neutral-100)', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
+            <div data-protected-image="true" style={{ position: 'relative', width: '100%', aspectRatio: '4/3', borderRadius: 'var(--radius-lg)', overflow: 'hidden', backgroundColor: 'var(--neutral-100)', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
               <Image 
                 src="/gallery/critical-inserts-set.png"
                 alt="Precision Die Casting Tooling Components"
@@ -235,6 +235,7 @@ export default function AboutPage() {
                 style={{ objectFit: 'cover' }}
                 sizes="(max-width: 768px) 100vw, 50vw"
               />
+              <ImageWatermark variant="card" />
             </div>
           </div>
         </div>
@@ -329,7 +330,7 @@ export default function AboutPage() {
         <div className="container">
           <p className={styles.sectionLabel}>Our Facility</p>
           <h2 className={styles.sectionHeading} id="location-heading">
-            Waluj MIDC Manufacturing Facility
+            In-House Manufacturing Facility, India
           </h2>
           <div className={styles.splitGrid} style={{ alignItems: 'start' }}>
             <p className={styles.sectionBody} style={{ maxWidth: 'none' }}>
@@ -347,7 +348,7 @@ export default function AboutPage() {
               <div className={styles.visualFrame}>
                 <Image
                   src="/facilities/deep-hole-drilling.jpg"
-                  alt="Twin-spindle Deep Hole Drilling facility at Waluj MIDC plant"
+                  alt="Twin-spindle Deep Hole Drilling facility at Vyankatesh Engineering India"
                   fill
                   style={{ objectFit: 'cover' }}
                   sizes="(max-width: 768px) 100vw, 45vw"
@@ -435,16 +436,11 @@ export default function AboutPage() {
             >
               Get in Touch
             </LinkButton>
-            <LinkButton
-              href="/Vyankatesh-Engineering-Catalogue-v1.0.pdf"
-              variant="outline"
+            <CatalogueDownloadButton
+              variant="outlineWhite"
               size="lg"
-              icon={<Download size={18} />}
-              iconPosition="left"
-              className="border-white text-white"
-            >
-              Download Catalogue
-            </LinkButton>
+              label="Download Catalogue"
+            />
           </div>
         </div>
       </div>

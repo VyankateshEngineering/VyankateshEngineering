@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
 import { GalleryItem } from '@/data/gallery';
+import ImageWatermark from '@/components/common/ImageWatermark';
 import styles from '@/components/common/ImageGallery.module.css';
 
 interface Props {
@@ -69,7 +70,7 @@ export default function GalleryPageClient({ items, categories }: Props) {
             aria-label={`View ${item.alt} in full size`}
             className={styles.imageCard}
           >
-            <div className={styles.imageWrap}>
+            <div className={styles.imageWrap} data-protected-image="true">
               <Image
                 src={item.url}
                 alt={item.alt}
@@ -79,6 +80,7 @@ export default function GalleryPageClient({ items, categories }: Props) {
                 sizes="(max-width: 640px) 48vw, (max-width: 1024px) 48vw, 340px"
                 loading="lazy"
               />
+              <ImageWatermark variant="card" />
               <div className={styles.imageOverlay}>
                 <ZoomIn size={22} className={styles.zoomIcon} />
               </div>
@@ -125,6 +127,7 @@ export default function GalleryPageClient({ items, categories }: Props) {
           )}
           <div
             className={styles.lightboxImage}
+            data-protected-image="true"
             onClick={e => e.stopPropagation()}
             onTouchStart={(e) => {
               touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -148,6 +151,7 @@ export default function GalleryPageClient({ items, categories }: Props) {
               sizes="94vw"
               priority
             />
+            <ImageWatermark variant="lightbox" />
             {filtered[lightbox]?.caption && (
               <div className={styles.lightboxCaption}>{filtered[lightbox].caption}</div>
             )}

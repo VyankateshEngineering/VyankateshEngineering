@@ -6,10 +6,12 @@ import { prisma } from '@/lib/db';
 import { products as fallbackProducts } from '@/data/products';
 import { settings } from '@/data/settings';
 import StructuredData from '@/components/common/StructuredData';
+import ImageWatermark from '@/components/common/ImageWatermark';
+import CatalogueDownloadButton from '@/components/common/CatalogueDownloadButton';
 import { LinkButton } from '@/components/ui/Button';
 import { ProductGallery, FaqAccordion } from './ProductClient';
 import {
-  ChevronRight, CheckCircle2, Download, MessageSquare,
+  ChevronRight, CheckCircle2, MessageSquare,
   Tag, Layers, Factory, ShieldCheck, ArrowRight, Wrench
 } from 'lucide-react';
 import styles from './product.module.css';
@@ -337,9 +339,22 @@ export default async function ProductPage({ params }: Props) {
                   <LinkButton href="/#contact" variant="primary" size="lg" icon={<MessageSquare size={18} />} iconPosition="left">
                     Request a Quote
                   </LinkButton>
-                  <LinkButton href="/Vyankatesh-Engineering-Catalogue-v1.0.pdf" variant="outline" size="lg" icon={<Download size={18} />} iconPosition="left">
-                    Download Catalogue
-                  </LinkButton>
+                  <CatalogueDownloadButton
+                    variant="outline"
+                    size="lg"
+                    label="Download Catalogue"
+                    defaultRequirement={
+                      product.category.slug === 'pins'
+                        ? 'core-pins'
+                        : product.category.slug === 'inserts'
+                        ? 'gdc-inserts'
+                        : product.category.slug === 'dies'
+                        ? 'lpdc-inserts'
+                        : product.category.slug === 'accessories'
+                        ? 'sprue-bush'
+                        : 'other'
+                    }
+                  />
                 </div>
 
                 {/* Technical Specs */}
@@ -512,11 +527,11 @@ export default async function ProductPage({ params }: Props) {
               <h2 className={styles.sectionHeading} id="related-heading">Related Products</h2>
               <div className={styles.relatedGrid}>
                 {relatedProducts.map((rp: any) => {
-                  const rawUrl = rp.images[0]?.url || '/placeholder.png';
+                  const rawUrl = rp.images[0]?.url || '/og-image.jpg';
                   const imgSrc = rawUrl;
                   return (
                     <Link href={`/products/${rp.slug}`} key={rp.id} className={styles.relatedCard} style={{ textDecoration: 'none' }}>
-                      <div className={styles.relatedImage}>
+                      <div className={styles.relatedImage} data-protected-image="true">
                         <Image
                           src={imgSrc}
                           alt={rp.images[0]?.alt || rp.name}
@@ -525,6 +540,7 @@ export default async function ProductPage({ params }: Props) {
                           sizes="(max-width: 768px) 100vw, 33vw"
                           loading="lazy"
                         />
+                        <ImageWatermark variant="card" />
                       </div>
                       <div className={styles.relatedContent}>
                         <span className={styles.relatedCat}>{rp.category.name}</span>
@@ -574,9 +590,22 @@ export default async function ProductPage({ params }: Props) {
               <LinkButton href="/#contact" variant="primary" size="lg" className="bg-white text-primary hover:bg-neutral-100">
                 Send Enquiry
               </LinkButton>
-              <LinkButton href="/Vyankatesh-Engineering-Catalogue-v1.0.pdf" variant="outline" size="lg" className="border-white text-white hover:bg-white/10">
-                Download Catalogue
-              </LinkButton>
+              <CatalogueDownloadButton
+                variant="outlineWhite"
+                size="lg"
+                label="Download Catalogue"
+                defaultRequirement={
+                  product.category.slug === 'pins'
+                    ? 'core-pins'
+                    : product.category.slug === 'inserts'
+                    ? 'gdc-inserts'
+                    : product.category.slug === 'dies'
+                    ? 'lpdc-inserts'
+                    : product.category.slug === 'accessories'
+                    ? 'sprue-bush'
+                    : 'other'
+                }
+              />
             </div>
           </div>
         </div>

@@ -6,10 +6,12 @@ import { prisma } from '@/lib/db';
 import { products as fallbackProducts } from '@/data/products';
 import { settings } from '@/data/settings';
 import StructuredData from '@/components/common/StructuredData';
+import ImageWatermark from '@/components/common/ImageWatermark';
+import CatalogueDownloadButton from '@/components/common/CatalogueDownloadButton';
 import { LinkButton } from '@/components/ui/Button';
 import { CategoryFaqAccordion } from './CategoryClient';
 import {
-  ChevronRight, CheckCircle2, Download, MessageSquare,
+  ChevronRight, CheckCircle2, MessageSquare,
   Factory, Layers, ArrowRight, ShieldCheck, Zap, Clock, Settings
 } from 'lucide-react';
 import styles from './category.module.css';
@@ -600,7 +602,7 @@ export default async function CategoryPage({ params }: Props) {
                 </div>
               </div>
             </div>
-            <div className={styles.catHeroVisual}>
+            <div className={styles.catHeroVisual} data-protected-image="true">
               <Image
                 src={visuals.heroImage.src}
                 alt={visuals.heroImage.alt}
@@ -609,6 +611,7 @@ export default async function CategoryPage({ params }: Props) {
                 style={{ objectFit: 'cover' }}
                 sizes="(max-width: 900px) 100vw, 45vw"
               />
+              <ImageWatermark variant="card" />
             </div>
           </div>
         </div>
@@ -625,7 +628,7 @@ export default async function CategoryPage({ params }: Props) {
                 <p className={styles.sectionBody}>{cc.whatAre}</p>
                 <p style={{ fontSize: 'var(--text-base)', color: 'var(--neutral-600)', lineHeight: 1.8, maxWidth: '760px', marginBottom: 0 }}>{cc.intro}</p>
               </div>
-              <div className={styles.visualCard}>
+              <div className={styles.visualCard} data-protected-image="true">
                 <Image
                   src={visuals.overviewImage.src}
                   alt={visuals.overviewImage.alt}
@@ -633,6 +636,7 @@ export default async function CategoryPage({ params }: Props) {
                   style={{ objectFit: 'cover' }}
                   sizes="(max-width: 900px) 100vw, 45vw"
                 />
+                <ImageWatermark variant="card" />
               </div>
             </div>
           </div>
@@ -680,7 +684,7 @@ export default async function CategoryPage({ params }: Props) {
             </div>
             <div className={styles.processVisualGrid}>
               {visuals.processGallery.map((item) => (
-                <div key={item.src} className={styles.processVisualCard}>
+                <div key={item.src} className={styles.processVisualCard} data-protected-image="true">
                   <Image
                     src={item.src}
                     alt={item.alt}
@@ -688,6 +692,7 @@ export default async function CategoryPage({ params }: Props) {
                     style={{ objectFit: 'cover' }}
                     sizes="(max-width: 640px) 100vw, 33vw"
                   />
+                  <ImageWatermark variant="card" />
                   <span className={styles.processVisualCaption}>{item.caption}</span>
                 </div>
               ))}
@@ -713,16 +718,19 @@ export default async function CategoryPage({ params }: Props) {
               const imgSrc = imgUrl;
               return (
                 <Link href={`/products/${product.slug}`} key={product.id} className={styles.productCard}>
-                  <div className={styles.productCardImage}>
+                  <div className={styles.productCardImage} data-protected-image="true">
                     {imgUrl && (
-                      <Image
-                        src={imgSrc}
-                        alt={imgAlt}
-                        fill
-                        className="object-cover"
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        loading="lazy"
-                      />
+                      <>
+                        <Image
+                          src={imgSrc}
+                          alt={imgAlt}
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                          loading="lazy"
+                        />
+                        <ImageWatermark variant="card" />
+                      </>
                     )}
                   </div>
                   <div className={styles.productCardBody}>
@@ -789,7 +797,7 @@ export default async function CategoryPage({ params }: Props) {
                   ))}
                 </div>
               </div>
-              <div className={styles.visualCard}>
+              <div className={styles.visualCard} data-protected-image="true">
                 <Image
                   src={visuals.industryImage.src}
                   alt={visuals.industryImage.alt}
@@ -797,6 +805,7 @@ export default async function CategoryPage({ params }: Props) {
                   style={{ objectFit: 'cover' }}
                   sizes="(max-width: 900px) 100vw, 45vw"
                 />
+                <ImageWatermark variant="card" />
               </div>
             </div>
           </div>
@@ -844,10 +853,22 @@ export default async function CategoryPage({ params }: Props) {
               <MessageSquare size={18} />
               Send Enquiry
             </LinkButton>
-            <LinkButton href="/Vyankatesh-Engineering-Catalogue-v1.0.pdf" variant="outline" size="lg" className="border-white text-white hover:bg-white/10">
-              <Download size={18} />
-              Download Catalogue
-            </LinkButton>
+            <CatalogueDownloadButton
+              variant="outlineWhite"
+              size="lg"
+              label="Download Catalogue"
+              defaultRequirement={
+                category.slug === 'pins'
+                  ? 'core-pins'
+                  : category.slug === 'inserts'
+                  ? 'gdc-inserts'
+                  : category.slug === 'dies'
+                  ? 'lpdc-inserts'
+                  : category.slug === 'accessories'
+                  ? 'sprue-bush'
+                  : 'other'
+              }
+            />
           </div>
         </div>
       </div>

@@ -14,9 +14,9 @@ export interface SiteSettings {
 export const settings: SiteSettings = {
   companyName: "Vyankatesh Engineering",
   contactEmail: "sales.vyankateshengg@gmail.com",
-  address: "C-sector Near more Chowk, Waluj Midc -431136\nChhatrapati Sambhajinagar, India",
+  address: "C-Sector, Near More Chowk,\nWaluj MIDC, Chhatrapati Sambhajinagar,\nMaharashtra – 431136, India.",
   mapEmbedUrl: "https://maps.google.com/maps?q=19.837878,75.246699&z=15&output=embed",
-  globalSeoDesc: "Precision manufacturing of high-quality industrial dies, gravity die casting (GDC) inserts, low pressure die casting (LPDC) inserts, core pins, and critical engineering components. Located in Waluj MIDC, Chhatrapati Sambhajinagar, Maharashtra.",
+  globalSeoDesc: "Precision manufacturer of high-quality industrial die casting tooling — core pins, jet cool pins, HPDC/GDC/LPDC dies, cavity inserts, shot sleeves, and cooling systems in India.",
   socialLinks: {
     linkedin: "https://linkedin.com/company/vyankatesh-engineering",
   }

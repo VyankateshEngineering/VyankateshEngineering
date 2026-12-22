@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { applyOption2WatermarkToFile } from "@/lib/client/watermarkUpload";
 import {
   createProduct,
   updateProduct,
@@ -187,9 +188,10 @@ export default function ProductForm({
         setError(`File ${file.name}: Maximum file size is 5MB.`);
         continue;
       }
+      const watermarkedFile = await applyOption2WatermarkToFile(file);
       const fd = new FormData();
       fd.set("productId", initialData.id);
-      fd.set("file", file);
+      fd.set("file", watermarkedFile);
       fd.set("alt", "");
       fd.set("caption", "");
       fd.set("isPrimary", images.length === 0 ? "true" : "false");

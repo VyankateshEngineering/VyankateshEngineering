@@ -696,7 +696,8 @@
   .quoteBlock {
     padding: var(--space-5);
   }
-  .ctaBannerActions a {
+  .ctaBannerActions a,
+  .ctaBannerActions button {
     width: 100%;
     justify-content: center;
   }

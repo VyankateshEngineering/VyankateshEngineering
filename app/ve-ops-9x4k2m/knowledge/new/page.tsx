@@ -29,7 +29,7 @@ export default async function NewKnowledgePage() {
 
   const catSet = new Set<string>();
   for (const c of existingCats) if (c.category) catSet.add(c.category);
-  const fallbackCats = ["General", "Pins", "Inserts", "Dies", "Products", "Cooling Systems", "Manufacturing", "Quality"];
+  const fallbackCats = ["Blog", "Industry Insights", "Case Study", "General", "Pins", "Inserts", "Dies", "Products", "Cooling Systems", "Manufacturing", "Quality"];
   for (const f of fallbackCats) catSet.add(f);
   const categories = Array.from(catSet).sort();
 

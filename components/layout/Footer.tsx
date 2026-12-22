@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Mail, MapPin, ArrowRight, FileDown } from 'lucide-react';
+import { Mail, MapPin, ArrowRight } from 'lucide-react';
 import { settings } from '@/data/settings';
 import FooterCookieTrigger from './FooterCookieTrigger';
+import CatalogueDownloadButton from '@/components/common/CatalogueDownloadButton';
 import styles from './Footer.module.css';
 
 // Quick links — absolute paths so they work from any sub-page
@@ -15,6 +16,7 @@ const quickLinks = [
   { name: 'Why Choose Us',    href: '/why-choose-us' },
   { name: 'Parts Gallery',    href: '/gallery' },
   { name: 'Catalogue',        href: '/catalogue' },
+  { name: 'Knowledge Hub',    href: '/knowledge' },
   { name: 'Contact Us',       href: '/#contact' },
 ];
 
@@ -62,9 +64,12 @@ export default function Footer() {
               <Link href="/#contact" className="btn btn-white btn-lg">
                 Get a Free Quote
               </Link>
-              <a href="/Vyankatesh-Engineering-Catalogue-v1.0.pdf" download className="btn btn-outline btn-lg" style={{ color: '#fff', borderColor: 'rgba(255,255,255,0.4)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                Download Catalogue
-              </a>
+              <CatalogueDownloadButton
+                variant="outlineWhite"
+                size="lg"
+                label="Download Catalogue"
+                style={{ color: '#fff', borderColor: 'rgba(255,255,255,0.4)' }}
+              />
             </div>
           </div>
         </div>
@@ -85,7 +90,7 @@ export default function Footer() {
                 </div>
               </Link>
               <p className={styles.footerDesc}>
-                Precision manufacturer of die casting tooling — core pins, inserts, dies, shot sleeves, and cooling systems. 20+ years of in-house manufacturing from Waluj MIDC.
+                Precision manufacturer of die casting tooling — core pins, inserts, dies, shot sleeves, and cooling systems. 20+ years of in-house manufacturing in India.
               </p>
               <div className={styles.footerContact}>
                 <a href={`mailto:${settings.contactEmail}`} className={styles.footerContactItem}>
@@ -156,15 +161,13 @@ export default function Footer() {
                   </li>
                 ))}
               </ul>
-              <a
-                href="/Vyankatesh-Engineering-Catalogue-v1.0.pdf"
-                download
+              <CatalogueDownloadButton
+                variant="footerLink"
+                iconSize={14}
+                label="Download Catalogue (PDF)"
                 className={styles.footerLink}
                 style={{ marginTop: 'var(--space-4)', display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}
-              >
-                <FileDown size={14} />
-                Download Catalogue (PDF)
-              </a>
+              />
             </div>
 
             {/* Industries + CTA */}

@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { prisma } from '@/lib/db';
 import { products as fallbackProducts } from '@/data/products';
+import { getKnowledgeArticles } from '@/lib/knowledge';
 
 export const revalidate = 3600;
 
@@ -126,6 +127,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
+      url: `${baseUrl}/knowledge`,
+      lastModified: SITE_LASTMOD,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
       url: `${baseUrl}/privacy-policy`,
       lastModified: SITE_LASTMOD,
       changeFrequency: 'yearly',
@@ -160,5 +167,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticPages, ...categoryUrls, ...productUrls];
+  const articles = await getKnowledgeArticles();
+  const knowledgeUrls: MetadataRoute.Sitemap = articles.map((article) => ({
+    url: `${baseUrl}/knowledge/${article.slug}`,
+    lastModified: article.updatedAt ? new Date(article.updatedAt).toISOString() : SITE_LASTMOD,
+    changeFrequency: 'monthly' as const,
+    priority: 0.8,
+  }));
+
+  return [...staticPages, ...categoryUrls, ...productUrls, ...knowledgeUrls];
 }

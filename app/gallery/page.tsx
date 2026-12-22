@@ -1,7 +1,8 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { ChevronRight, Download, MessageSquare, Layers, ArrowRight } from 'lucide-react';
+import { ChevronRight, MessageSquare, Layers, ArrowRight } from 'lucide-react';
 import StructuredData from '@/components/common/StructuredData';
+import CatalogueDownloadButton from '@/components/common/CatalogueDownloadButton';
 import { LinkButton } from '@/components/ui/Button';
 import GalleryPageClient from './GalleryPageClient';
 import { galleryItems as fallbackGallery } from '@/data/gallery';
@@ -102,13 +103,13 @@ export default async function GalleryPage() {
             Precision <span>Tooling</span> Gallery
           </h1>
           <p className={styles.heroSubtitle}>
-            Every component shown here is strictly managed by our Waluj MIDC facility — from certified raw material through in-house CNC machining and precision grinding, to certified vacuum hardening and nitriding. Browse our portfolio of core pins, jet cool pins, profile inserts, HPDC inserts, GDC and LPDC dies, shot sleeves, and accessories.
+            Every component shown here is strictly managed at our in-house manufacturing facility in India — from certified raw material through CNC machining and precision grinding, to certified vacuum hardening and nitriding. Browse our portfolio of core pins, jet cool pins, profile inserts, HPDC inserts, GDC and LPDC dies, shot sleeves, and accessories.
           </p>
           <div className={styles.heroBadges}>
             <span className={styles.heroBadge}>40+ Gallery Items</span>
             <span className={styles.heroBadge}>15+ Product Types</span>
             <span className={styles.heroBadge}>100% Quality Verified</span>
-            <span className={styles.heroBadge}>Waluj MIDC</span>
+            <span className={styles.heroBadge}>Made in India</span>
           </div>
         </div>
       </header>
@@ -164,7 +165,7 @@ export default async function GalleryPage() {
                 <div>
                   <div className={styles.darkCalloutTitle}>20+ Years of Manufacturing Experience</div>
                   <p className={styles.darkCalloutBody}>
-                    Vyankatesh Engineering has been manufacturing precision die casting tooling for over two decades from our Waluj MIDC facility. The components you see in this gallery represent the accumulated expertise of 20+ years in precision CNC machining, grinding, and die casting tooling.
+                    Vyankatesh Engineering has been manufacturing precision die casting tooling for over two decades at our facility in India. The components you see in this gallery represent the accumulated expertise of 20+ years in precision CNC machining, grinding, and die casting tooling.
                   </p>
                   <ul className={styles.darkCalloutList}>
                     <li>MSME Registered manufacturer</li>
@@ -216,9 +217,11 @@ export default async function GalleryPage() {
             <LinkButton href="/#contact" variant="primary" size="lg" className="bg-white text-primary hover:bg-neutral-100">
               <MessageSquare size={18} /> Request a Quote
             </LinkButton>
-            <LinkButton href="/Vyankatesh-Engineering-Catalogue-v1.0.pdf" variant="outline" size="lg" className="border-white text-white">
-              <Download size={18} /> Download Catalogue
-            </LinkButton>
+            <CatalogueDownloadButton
+              variant="outlineWhite"
+              size="lg"
+              label="Download Catalogue"
+            />
           </div>
         </div>
       </div>

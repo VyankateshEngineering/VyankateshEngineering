@@ -208,7 +208,7 @@ export default function Header() {
     return pathMatch || sectionMatch;
   };
 
-  const isContactActive = isLinkActive('/#contact');
+  const isKnowledgeActive = isLinkActive('/knowledge');
 
   return (
     <>
@@ -316,14 +316,14 @@ export default function Header() {
                 );
               })}
 
-              {/* Direct Contact link */}
+              {/* Direct Knowledge Hub link */}
               <li>
                 <Link
-                  href="/#contact"
-                  className={`${styles.navLink} ${isContactActive ? styles.navActive : ''}`}
+                  href="/knowledge"
+                  className={`${styles.navLink} ${isKnowledgeActive ? styles.navActive : ''}`}
                 >
-                  Contact
-                  {isContactActive && (
+                  Knowledge Hub
+                  {isKnowledgeActive && (
                     <motion.span
                       className={styles.navIndicator}
                       layoutId="nav-indicator"
@@ -491,12 +491,12 @@ export default function Header() {
                   transition={{ delay: 0.17, duration: 0.28 }}
                 >
                   <Link
-                    href="/#contact"
-                    className={`${styles.drawerLink} ${isContactActive ? styles.drawerActive : ''}`}
+                    href="/knowledge"
+                    className={`${styles.drawerLink} ${isKnowledgeActive ? styles.drawerActive : ''}`}
                     onClick={closeDrawer}
                   >
-                    {isContactActive && <span className={styles.drawerDot} aria-hidden="true" />}
-                    Contact
+                    {isKnowledgeActive && <span className={styles.drawerDot} aria-hidden="true" />}
+                    Knowledge Hub
                   </Link>
                 </motion.li>
               </ul>

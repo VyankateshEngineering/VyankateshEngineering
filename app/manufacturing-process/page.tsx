@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronRight, Wrench, Settings, Zap, ArrowRight, Layers, CheckCircle2, Factory } from 'lucide-react';
 import StructuredData from '@/components/common/StructuredData';
+import ImageWatermark from '@/components/common/ImageWatermark';
 import { LinkButton } from '@/components/ui/Button';
 import styles from '../(authority)/authority.module.css';
 
@@ -69,7 +70,7 @@ export default function ManufacturingProcessPage() {
           <p className={styles.heroLabel}>Precision Machining</p>
           <h1 className={styles.heroTitle}>From Raw Steel to <span>Precision Tool</span></h1>
           <p className={styles.heroSubtitle}>
-            Our entire manufacturing operation is designed around one principle: uncompromising quality control. By maintaining precision CNC machining, EDM, and grinding under one roof at Waluj MIDC, while partnering with certified experts for thermal processing, we guarantee dimensional accuracy and traceability at every production stage.
+            Our entire manufacturing operation is designed around one principle: uncompromising quality control. By maintaining precision CNC machining, EDM, deep hole drilling, and grinding under one roof in India, while partnering with certified experts for thermal processing, we guarantee dimensional accuracy and traceability at every production stage.
           </p>
           <div className={styles.heroBadges}>
             <span className={styles.heroBadge}>In-House Machining</span>
@@ -91,7 +92,7 @@ export default function ManufacturingProcessPage() {
                 When critical manufacturing steps are not strictly managed, quality control is compromised. That is why Vyankatesh Engineering has invested heavily in maintaining an advanced in-house machining and grinding facility, supported by certified external partners for thermal processing. When a component enters our facility as certified DIN 1.2344 / H-13 steel billet, we manage its entire lifecycle—from precision machining through certified external thermal processing to final inspection. This single-source responsibility is how we eliminate dimensional drift and maintain our zero-compromise quality standard.
               </p>
             </div>
-            <div style={{ position: 'relative', width: '100%', aspectRatio: '4/3', borderRadius: 'var(--radius-lg)', overflow: 'hidden', backgroundColor: 'var(--neutral-100)', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
+            <div data-protected-image="true" style={{ position: 'relative', width: '100%', aspectRatio: '4/3', borderRadius: 'var(--radius-lg)', overflow: 'hidden', backgroundColor: 'var(--neutral-100)', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
               <Image 
                 src="/gallery/gdc-die-block.png"
                 alt="Vertical Integration in Manufacturing"
@@ -99,6 +100,7 @@ export default function ManufacturingProcessPage() {
                 style={{ objectFit: 'cover' }}
                 sizes="(max-width: 768px) 100vw, 50vw"
               />
+              <ImageWatermark variant="card" />
             </div>
           </div>
         </div>
@@ -151,8 +153,9 @@ export default function ManufacturingProcessPage() {
               <p className={styles.cardBody}>Twin Fortuna cylindrical grinders alongside BMT surface and profile grinding achieve h6–h8 tolerances and Ra ≤ 0.4μm finishes on core pins, inserts, and sleeves.</p>
             </div>
             <div className={styles.card}>
-              <div className={styles.cardMedia}>
+              <div className={styles.cardMedia} data-protected-image="true">
                 <Image src="/products/shot-sleeve.png" alt="Precision Bore Honed Shot Sleeves and Sprue Bushes" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+                <ImageWatermark variant="card" />
               </div>
               <div className={styles.cardIcon} aria-hidden="true"><Settings size={28} /></div>
               <h3 className={styles.cardTitle}>Bore Honing</h3>
@@ -173,7 +176,7 @@ export default function ManufacturingProcessPage() {
                 Die casting tooling is subjected to extreme thermal fatigue. The correct heat treatment cycle is critical to balancing hardness (for wear resistance) and toughness (to prevent cracking). Our certified external thermal processing partners provide full documentation for every batch, which we rigorously verify.
               </p>
             </div>
-            <div className={styles.visualFrame}>
+            <div className={styles.visualFrame} data-protected-image="true">
               <Image
                 src="/gallery/critical-inserts-set.png"
                 alt="Vacuum hardened and nitrided DIN 1.2344 H-13 die casting inserts"
@@ -181,6 +184,7 @@ export default function ManufacturingProcessPage() {
                 style={{ objectFit: 'cover' }}
                 sizes="(max-width: 768px) 100vw, 45vw"
               />
+              <ImageWatermark variant="card" />
             </div>
           </div>
           

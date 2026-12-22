@@ -8,6 +8,12 @@ import {
   INTERNAL_PORTAL_PREFIX,
   isDecoyProbePath,
 } from "@/lib/admin-config";
+import {
+  CATALOGUE_COOKIE_NAME,
+  CATALOGUE_DOWNLOAD_API,
+  CATALOGUE_PDF_PATH,
+  verifyCatalogueUnlockToken,
+} from "@/lib/security/catalogueGate";
 
 const { auth } = NextAuth(authConfig);
 
@@ -114,7 +120,7 @@ function stealthNotFound(req: NextRequest): NextResponse {
   return applySecurityHeaders(req, res);
 }
 
-export default auth((req: NextRequest & { auth: unknown }) => {
+export default auth(async (req: NextRequest & { auth: unknown }) => {
   // Enforce canonical www host (301 permanent redirect apex -> https://www.vyankateshengg.com)
   // so Google/Bing do not split indexing authority across apex and www.
   const rawHost = (req.headers.get("host") || req.nextUrl.hostname || "").split(":")[0].toLowerCase();
@@ -128,6 +134,23 @@ export default auth((req: NextRequest & { auth: unknown }) => {
 
   const path = req.nextUrl.pathname;
   const ip = getClientIp(req.headers);
+
+  // Enforce gated catalogue PDF downloads: visitors must complete the inquiry form first.
+  if (path === CATALOGUE_PDF_PATH) {
+    const unlockCookie = req.cookies.get(CATALOGUE_COOKIE_NAME)?.value;
+    const unlocked = await verifyCatalogueUnlockToken(unlockCookie);
+    if (!unlocked) {
+      const gateUrl = req.nextUrl.clone();
+      gateUrl.pathname = "/catalogue";
+      gateUrl.search = "?unlock=1";
+      gateUrl.hash = "#unlock-catalogue";
+      return NextResponse.redirect(gateUrl, 302);
+    }
+    const downloadUrl = req.nextUrl.clone();
+    downloadUrl.pathname = CATALOGUE_DOWNLOAD_API;
+    downloadUrl.search = "";
+    return NextResponse.rewrite(downloadUrl);
+  }
 
   const publicPrefix = getPublicPortalPrefix();
 
@@ -260,6 +283,6 @@ export default auth((req: NextRequest & { auth: unknown }) => {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|css|js|pdf|txt|xml)$).*)",
+    "/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|css|js|txt|xml)$).*)",
   ],
 };

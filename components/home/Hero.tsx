@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LinkButton } from '@/components/ui/Button';
-import { ArrowRight, ChevronDown, FileDown } from 'lucide-react';
+import CatalogueDownloadButton from '@/components/common/CatalogueDownloadButton';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import { heroSlides, type HeroSlide } from '@/data/hero';
 import styles from './Hero.module.css';
 
@@ -82,13 +83,7 @@ export default function Hero({ initialSlides }: HeroProps) {
             {currentSlide.subtitle}
           </motion.p>
 
-          <motion.div
-            key={`action-${currentSlide.id}`}
-            className={styles.actions}
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.25, 0.1, 0.25, 1] }}
-          >
+          <div className={styles.actions}>
             <LinkButton
               href={currentSlide.ctaLink?.replace('/parts-gallery', '#gallery') || '#products'}
               size="xl"
@@ -97,16 +92,13 @@ export default function Hero({ initialSlides }: HeroProps) {
             >
               {currentSlide.ctaText || 'View Products'}
             </LinkButton>
-            <LinkButton
-              href="/Vyankatesh-Engineering-Catalogue-v1.0.pdf"
-              variant="outline"
+            <CatalogueDownloadButton
+              variant="outlineWhite"
               size="xl"
-              icon={<FileDown size={18} />}
               className={styles.outlineWhite}
-            >
-              Download Catalogue
-            </LinkButton>
-          </motion.div>
+              label="Download Catalogue"
+            />
+          </div>
         </div>
       </div>
 

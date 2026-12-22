@@ -11,6 +11,7 @@ import './globals.css';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import CookieConsent from '@/components/common/CookieConsent';
+import AutoInquiryPopup from '@/components/common/AutoInquiryPopup';
 import ConsentAwareAnalytics from '@/components/common/ConsentAwareAnalytics';
 import ImageProtection from '@/components/common/ImageProtection';
 import { settings } from '@/data/settings';
@@ -126,8 +127,8 @@ const jsonLd = [
     },
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'C-sector Near More Chowk, Waluj MIDC',
-      addressLocality: 'Chhatrapati Sambhajinagar (Aurangabad)',
+      streetAddress: 'C-Sector, Near More Chowk, Waluj MIDC',
+      addressLocality: 'Chhatrapati Sambhajinagar',
       addressRegion: 'Maharashtra',
       postalCode: '431136',
       addressCountry: 'IN',
@@ -244,6 +245,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <main id="main-content">{children}</main>
             <Footer />
             <CookieConsent />
+            <AutoInquiryPopup />
             <ImageProtection />
             <ConsentAwareAnalytics
               gaId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}

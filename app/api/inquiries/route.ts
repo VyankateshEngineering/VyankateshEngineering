@@ -8,6 +8,12 @@ import { sanitizeInput, stripHeaderInjection } from '@/lib/security/sanitize';
 import { rateLimit, getClientIp } from '@/lib/security/rateLimiter';
 import { validateUploadedFile } from '@/lib/security/fileValidation';
 import { recordAuditEvent } from '@/lib/security/auditLog';
+import {
+  CATALOGUE_COOKIE_NAME,
+  CATALOGUE_DOWNLOAD_API,
+  CATALOGUE_UNLOCK_TTL_SECONDS,
+  createCatalogueUnlockToken,
+} from '@/lib/security/catalogueGate';
 
 /* ── Constants ── */
 
@@ -71,6 +77,24 @@ function sanitizeFilename(name: string): string {
 
 function jsonError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status });
+}
+
+async function attachCatalogueUnlockCookie(req: Request, res: NextResponse): Promise<NextResponse> {
+  try {
+    const token = await createCatalogueUnlockToken();
+    const forwardedProto = req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
+    const isHttps = req.url.startsWith('https://') || forwardedProto === 'https';
+    res.cookies.set(CATALOGUE_COOKIE_NAME, token, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: isHttps,
+      path: '/',
+      maxAge: CATALOGUE_UNLOCK_TTL_SECONDS,
+    });
+  } catch (err) {
+    console.error('[Inquiries] Could not issue catalogue unlock cookie:', err);
+  }
+  return res;
 }
 
 /* ── Route handler ── */
@@ -161,11 +185,17 @@ export async function POST(req: Request) {
     const dedupKey = `${cleanEmail}|${cleanRequirement}|${cleanMessage.slice(0, 50)}`;
     const lastSent = dedupCache.get(dedupKey);
     if (lastSent && Date.now() - lastSent < DEDUP_WINDOW_MS) {
-      // Silently accept to prevent user confusion
-      return NextResponse.json(
-        { success: true, message: 'Inquiry processed successfully' },
+      // Silently accept to prevent user confusion and keep catalogue unlocked
+      const res = NextResponse.json(
+        {
+          success: true,
+          message: 'Inquiry processed successfully',
+          catalogueUnlocked: true,
+          catalogueDownloadUrl: CATALOGUE_DOWNLOAD_API,
+        },
         { status: 201 },
       );
+      return attachCatalogueUnlockCookie(req, res);
     }
 
     // 9. Process file attachment with magic-byte validation
@@ -258,10 +288,17 @@ export async function POST(req: Request) {
     dedupCache.set(dedupKey, Date.now());
     cleanupDedupCache();
 
-    return NextResponse.json(
-      { success: true, message: 'Inquiry submitted successfully', emailSent },
+    const res = NextResponse.json(
+      {
+        success: true,
+        message: 'Inquiry submitted successfully',
+        emailSent,
+        catalogueUnlocked: true,
+        catalogueDownloadUrl: CATALOGUE_DOWNLOAD_API,
+      },
       { status: 201 },
     );
+    return attachCatalogueUnlockCookie(req, res);
   } catch (error) {
     console.error('[Inquiries] Unhandled error:', error);
     return jsonError('An unexpected error occurred. Please try again later.', 500);

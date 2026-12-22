@@ -21,22 +21,22 @@ const baseUrl = rawUrl.includes('vyankateshengg.com') ? 'https://www.vyankateshe
 export const metadata: Metadata = {
   title: 'Core Pins, Jet Cool Pins, Dies & Shot Sleeves Manufacturer India | Vyankatesh Engineering',
   description:
-    'Leading die casting tooling manufacturer in Waluj MIDC, Chhatrapati Sambhajinagar (Aurangabad), Maharashtra, India — core pins, jet cool core pins, deep hole drilling, profile inserts, HPDC/GDC/LPDC dies & shot sleeves. 20+ years, 100% inspected.',
+    'Leading die casting tooling manufacturer in India — DIN 1.2344 H-13 core pins, jet cool core pins, deep hole drilling, profile inserts, HPDC/GDC/LPDC dies & shot sleeves. 20+ years, 100% inspected.',
   alternates: { canonical: baseUrl },
   openGraph: {
     title: 'Vyankatesh Engineering | Core Pins, Dies, Inserts & Shot Sleeves Manufacturer India',
     description:
-      '20+ years in Waluj MIDC, Aurangabad — precision core pins, jet cool pins (deep hole drilled), inserts, HPDC/GDC/LPDC dies & shot sleeves. Vacuum hardened, nitrided, PVD coated, 100% inspected.',
+      '20+ years of precision die casting tooling in India — core pins, jet cool pins (deep hole drilled), inserts, HPDC/GDC/LPDC dies & shot sleeves. Vacuum hardened, nitrided, PVD coated, 100% inspected.',
     url: baseUrl,
     type: 'website',
     locale: 'en_IN',
     siteName: 'Vyankatesh Engineering',
-    images: [{ url: `${baseUrl}/og-image.jpg`, width: 1200, height: 630, alt: 'Vyankatesh Engineering — Precision Die Casting Tooling Manufacturer, Waluj MIDC' }],
+    images: [{ url: `${baseUrl}/og-image.jpg`, width: 1200, height: 630, alt: 'Vyankatesh Engineering — Precision Die Casting Tooling Manufacturer India' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Vyankatesh Engineering | Core Pins, Dies & Die Casting Tooling India',
-    description: 'Core pins, jet cool pins, deep hole drilling, profile inserts, HPDC/LPDC/GDC dies & shot sleeves — 100% inspected, custom to drawing. Waluj MIDC, Aurangabad.',
+    description: 'Core pins, jet cool pins, deep hole drilling, profile inserts, HPDC/LPDC/GDC dies & shot sleeves — 100% inspected, custom to drawing across India.',
     images: [`${baseUrl}/og-image.jpg`],
   },
   robots: {

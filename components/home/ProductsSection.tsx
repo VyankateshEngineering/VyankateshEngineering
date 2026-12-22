@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight, MessageSquare, ArrowRight, Loader2, Play, Pause, ZoomIn } from 'lucide-react';
 import SectionTitle from '@/components/ui/SectionTitle';
 import ScrollReveal from '@/components/common/ScrollReveal';
+import ImageWatermark from '@/components/common/ImageWatermark';
 import { LinkButton } from '@/components/ui/Button';
 import styles from './ProductsSection.module.css';
 import { products as fallbackProducts } from '@/data/products';
@@ -208,13 +209,14 @@ export default function ProductsSection({ products: propProducts }: ProductsSect
                       key={product.id}
                       className={styles.card}
                     >
-                      <div className={styles.imageWrap}>
+                      <div className={styles.imageWrap} data-protected-image="true">
                         <Link
                           href={`/products/${product.slug}`}
                           className={styles.imageLink}
                           aria-label={`View ${product.name} specifications`}
                         >
                           <Image src={imageUrl} alt={product.name} fill quality={75} loading="lazy" className={`${styles.image} ${isContain ? styles.imageContain : ''}`} sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 380px" />
+                          <ImageWatermark variant="card" />
                           <div className={styles.categoryBadge}>{product.category?.name || 'Uncategorized'}</div>
                         </Link>
                         {imgUrls.length > 0 && (
@@ -348,6 +350,7 @@ export default function ProductsSection({ products: propProducts }: ProductsSect
 
           <div
             className={styles.lightboxImage}
+            data-protected-image="true"
             onClick={(e) => e.stopPropagation()}
             onTouchStart={(e) => {
               touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -376,6 +379,7 @@ export default function ProductsSection({ products: propProducts }: ProductsSect
               className={styles.lightboxImg} 
               sizes="90vw"
             />
+            <ImageWatermark variant="lightbox" />
           </div>
           
           {lightboxState.images.length > 1 && (

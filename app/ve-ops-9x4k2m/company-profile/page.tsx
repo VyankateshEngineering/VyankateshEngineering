@@ -37,10 +37,10 @@ export default async function PortalCompanyProfilePage() {
         id: "",
         name: "Vyankatesh Engineering",
         description:
-          "Precision manufacturer of die casting tooling components — core pins, profile inserts, HPDC inserts, shot sleeves, sprue bushes, GDC dies, LPDC dies, and copper chills. Located in Waluj MIDC, Chhatrapati Sambhajinagar, Maharashtra.",
+          "Precision manufacturer of die casting tooling components — core pins, profile inserts, HPDC inserts, shot sleeves, sprue bushes, GDC dies, LPDC dies, and copper chills in India.",
         foundedYear: 2003,
         address: {
-          street: "C-252/3, Waluj MIDC",
+          street: "C-Sector, Near More Chowk, Waluj MIDC",
           locality: "Chhatrapati Sambhajinagar",
           region: "Maharashtra",
           postalCode: "431136",

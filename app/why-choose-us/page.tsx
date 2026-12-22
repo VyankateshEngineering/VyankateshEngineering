@@ -1,8 +1,10 @@
 import { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronRight, FileCode, CheckSquare, Factory, ThermometerSnowflake, Wrench, ShieldCheck, Download, MessageSquare, ArrowRight } from 'lucide-react';
+import { ChevronRight, FileCode, CheckSquare, Factory, ThermometerSnowflake, Wrench, ShieldCheck, MessageSquare, ArrowRight } from 'lucide-react';
 import StructuredData from '@/components/common/StructuredData';
+import CatalogueDownloadButton from '@/components/common/CatalogueDownloadButton';
+import ImageWatermark from '@/components/common/ImageWatermark';
 import { LinkButton } from '@/components/ui/Button';
 import styles from '../(authority)/authority.module.css';
 
@@ -145,8 +147,9 @@ export default function WhyChooseUsPage() {
           
           <div className={styles.cardsGrid} style={{ marginTop: 'var(--space-10)' }}>
             <div className={styles.card}>
-              <div className={styles.cardMedia}>
+              <div className={styles.cardMedia} data-protected-image="true">
                 <Image src="/gallery/set-inserts-front.png" alt="Custom precision inserts machined to drawing" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+                <ImageWatermark variant="card" />
               </div>
               <div className={styles.cardIcon} aria-hidden="true"><FileCode size={28} /></div>
               <h3 className={styles.cardTitle}>Custom to Your Drawing</h3>
@@ -154,8 +157,9 @@ export default function WhyChooseUsPage() {
             </div>
             
             <div className={styles.card}>
-              <div className={styles.cardMedia}>
+              <div className={styles.cardMedia} data-protected-image="true">
                 <Image src="/gallery/gdc-die-block.png" alt="DIN 1.2344 H-13 certified tool steel die blocks" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+                <ImageWatermark variant="card" />
               </div>
               <div className={styles.cardIcon} aria-hidden="true"><Factory size={28} /></div>
               <h3 className={styles.cardTitle}>In-House Material Procurement</h3>
@@ -163,8 +167,9 @@ export default function WhyChooseUsPage() {
             </div>
             
             <div className={styles.card}>
-              <div className={styles.cardMedia}>
+              <div className={styles.cardMedia} data-protected-image="true">
                 <Image src="/gallery/critical-inserts-set.png" alt="Vacuum hardened and nitrided tooling sets" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+                <ImageWatermark variant="card" />
               </div>
               <div className={styles.cardIcon} aria-hidden="true"><ThermometerSnowflake size={28} /></div>
               <h3 className={styles.cardTitle}>Certified Heat Treatment</h3>
@@ -190,8 +195,9 @@ export default function WhyChooseUsPage() {
             </div>
             
             <div className={styles.card}>
-              <div className={styles.cardMedia}>
+              <div className={styles.cardMedia} data-protected-image="true">
                 <Image src="/products/jet-cool-core-pins.png" alt="Fast turnaround replacement Jet Cool Core Pins" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+                <ImageWatermark variant="card" />
               </div>
               <div className={styles.cardIcon} aria-hidden="true"><ShieldCheck size={28} /></div>
               <h3 className={styles.cardTitle}>Fast Replacements</h3>
@@ -240,9 +246,12 @@ export default function WhyChooseUsPage() {
             <LinkButton href="/#contact" variant="primary" size="lg" className="bg-white text-primary hover:bg-neutral-100">
               <MessageSquare size={18} /> Contact Sales
             </LinkButton>
-            <a href="/Vyankatesh-Engineering-Catalogue-v1.0.pdf" download className="btn btn-outline btn-lg" style={{ borderColor: 'rgba(255,255,255,0.4)', color: 'white', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-              <Download size={18} /> Download Catalogue
-            </a>
+            <CatalogueDownloadButton
+              variant="outlineWhite"
+              size="lg"
+              label="Download Catalogue"
+              style={{ borderColor: 'rgba(255,255,255,0.4)', color: 'white' }}
+            />
           </div>
         </div>
       </div>

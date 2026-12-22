@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { X, ChevronLeft, ChevronRight, ZoomIn } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import ImageWatermark from './ImageWatermark';
 import styles from './ImageGallery.module.css';
 
 export interface GalleryImage {
@@ -141,7 +142,7 @@ export default function ImageGallery({ images, categories }: ImageGalleryProps) 
             aria-label={`View ${img.alt || 'image'}`}
             onKeyDown={(e) => e.key === 'Enter' && openLightbox(index, e)}
           >
-            <div className={styles.imageWrap}>
+            <div className={styles.imageWrap} data-protected-image="true">
               <Image
                 src={img.url}
                 alt={img.alt || ''}
@@ -151,6 +152,7 @@ export default function ImageGallery({ images, categories }: ImageGalleryProps) 
                 sizes="(max-width: 640px) 48vw, (max-width: 1024px) 48vw, 360px"
                 loading="lazy"
               />
+              <ImageWatermark variant="card" />
               <div className={styles.imageOverlay}>
                 <ZoomIn size={24} className={styles.zoomIcon} />
               </div>
@@ -210,6 +212,7 @@ export default function ImageGallery({ images, categories }: ImageGalleryProps) 
             </button>
             <motion.div
               className={styles.lightboxImage}
+              data-protected-image="true"
               key={lightboxIndex}
               initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -238,6 +241,7 @@ export default function ImageGallery({ images, categories }: ImageGalleryProps) 
                 sizes="90vw"
                 priority
               />
+              <ImageWatermark variant="lightbox" />
               {filtered[lightboxIndex].caption && (
                 <div className={styles.lightboxCaption}>{filtered[lightboxIndex].caption}</div>
               )}

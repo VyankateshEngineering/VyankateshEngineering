@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronDown, ChevronLeft, ChevronRight, Download, MessageSquare, ZoomIn, CheckCircle2, Factory, Tag, Layers } from 'lucide-react';
 import { Product } from '@/data/products';
+import ImageWatermark from '@/components/common/ImageWatermark';
 import styles from './product.module.css';
 
 // ---------- Gallery sub-component ----------
@@ -44,6 +45,7 @@ export function ProductGallery({ images, productName }: { images: Product['image
       {/* Main image */}
       <div
         className={styles.galleryMain}
+        data-protected-image="true"
         onClick={() => safeImages.length > 0 && setLightbox(activeIndex)}
         style={{ cursor: safeImages.length > 0 ? 'zoom-in' : 'default' }}
       >
@@ -58,6 +60,7 @@ export function ProductGallery({ images, productName }: { images: Product['image
           sizes="(max-width: 1024px) 100vw, 50vw"
           quality={85}
         />
+        <ImageWatermark variant="card" />
         {safeImages.length > 0 && (
           <div className={styles.zoomHint}>
             <ZoomIn size={12} /> Tap to zoom
@@ -147,6 +150,7 @@ export function ProductGallery({ images, productName }: { images: Product['image
 
           <div
             className={styles.lightboxImageWrap}
+            data-protected-image="true"
             onClick={e => e.stopPropagation()}
             onTouchStart={(e) => {
               touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -171,6 +175,7 @@ export function ProductGallery({ images, productName }: { images: Product['image
               className={styles.lightboxImage}
               sizes="90vw"
             />
+            <ImageWatermark variant="lightbox" />
           </div>
 
           {safeImages.length > 1 && (

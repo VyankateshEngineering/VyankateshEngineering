@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronRight, Car, Zap, Wrench, Factory, ShieldCheck, ArrowRight, Layers } from 'lucide-react';
 import StructuredData from '@/components/common/StructuredData';
+import ImageWatermark from '@/components/common/ImageWatermark';
 import { LinkButton } from '@/components/ui/Button';
 import styles from '../(authority)/authority.module.css';
 
@@ -94,8 +95,9 @@ export default function IndustriesPage() {
                 <div className={styles.industryCardIcon} aria-hidden="true"><Car size={28} /></div>
                 <h3 className={styles.industryCardName}>Automotive & Commercial Vehicles</h3>
               </div>
-              <div className={styles.industryMedia}>
+              <div className={styles.industryMedia} data-protected-image="true">
                 <Image src="/gallery/gdc-die.png" alt="Automotive HPDC and GDC die casting tooling" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+                <ImageWatermark variant="card" />
               </div>
               <div className={styles.industryCardBody}>
                 <p className={styles.industryCardDesc}>
@@ -118,8 +120,9 @@ export default function IndustriesPage() {
                 <div className={styles.industryCardIcon} aria-hidden="true"><Zap size={28} /></div>
                 <h3 className={styles.industryCardName}>Electrical & Electronics</h3>
               </div>
-              <div className={styles.industryMedia}>
+              <div className={styles.industryMedia} data-protected-image="true">
                 <Image src="/gallery/curve-insert-outside.png" alt="Precision electrical enclosure die casting insert" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+                <ImageWatermark variant="card" />
               </div>
               <div className={styles.industryCardBody}>
                 <p className={styles.industryCardDesc}>
@@ -140,8 +143,9 @@ export default function IndustriesPage() {
                 <div className={styles.industryCardIcon} aria-hidden="true"><ShieldCheck size={28} /></div>
                 <h3 className={styles.industryCardName}>Aerospace & Defence</h3>
               </div>
-              <div className={styles.industryMedia}>
+              <div className={styles.industryMedia} data-protected-image="true">
                 <Image src="/gallery/prototype-insert-fulll.jpeg" alt="Precision CMM-verified aerospace prototype insert" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+                <ImageWatermark variant="card" />
               </div>
               <div className={styles.industryCardBody}>
                 <p className={styles.industryCardDesc}>
@@ -162,8 +166,9 @@ export default function IndustriesPage() {
                 <div className={styles.industryCardIcon} aria-hidden="true"><Wrench size={28} /></div>
                 <h3 className={styles.industryCardName}>Industrial Machinery</h3>
               </div>
-              <div className={styles.industryMedia}>
+              <div className={styles.industryMedia} data-protected-image="true">
                 <Image src="/gallery/gdc-die-block.png" alt="Industrial pump and gearbox GDC die casting tooling" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+                <ImageWatermark variant="card" />
               </div>
               <div className={styles.industryCardBody}>
                 <p className={styles.industryCardDesc}>
@@ -184,8 +189,9 @@ export default function IndustriesPage() {
                 <div className={styles.industryCardIcon} aria-hidden="true"><Factory size={28} /></div>
                 <h3 className={styles.industryCardName}>Die Casting Foundries</h3>
               </div>
-              <div className={styles.industryMedia}>
+              <div className={styles.industryMedia} data-protected-image="true">
                 <Image src="/products/core-pin-set.png" alt="Replacement core pins, sleeves, and inserts for foundries" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+                <ImageWatermark variant="card" />
               </div>
               <div className={styles.industryCardBody}>
                 <p className={styles.industryCardDesc}>

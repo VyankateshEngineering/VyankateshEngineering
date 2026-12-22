@@ -14,7 +14,7 @@ export const heroSlides: HeroSlide[] = [
     id: "precision-tooling",
     imageUrl: "/hero/precision-tooling.png", // Automatic folder loading fallback check
     title: "Precision Die Casting Tooling & Core Pin Solutions",
-    subtitle: "Manufacturing custom DIN 1.2344 H-13 core pins, jet cool pins, HPDC/GDC/LPDC dies, inserts, and shot sleeves in Waluj MIDC, India.",
+    subtitle: "Manufacturing custom DIN 1.2344 H-13 core pins, jet cool pins, HPDC/GDC/LPDC dies, inserts, and shot sleeves in India.",
     ctaText: "View Products",
     ctaLink: "#products",
     isVisible: true,

@@ -1,10 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Send, MapPin, Mail, Paperclip, Loader2, CheckCircle2 } from 'lucide-react';
+import { Send, MapPin, Mail, Paperclip, Loader2, CheckCircle2, Download } from 'lucide-react';
 import Link from 'next/link';
 import SectionTitle from '@/components/ui/SectionTitle';
 import ScrollReveal from '@/components/common/ScrollReveal';
+import { INQUIRY_SUBMITTED_EVENT } from '@/components/common/InquiryPopupModal';
+import { getRecaptchaToken, loadRecaptchaScript } from '@/lib/client/recaptcha';
 import { Button } from '@/components/ui/Button';
 import { settings } from '@/data/settings';
 import styles from './ContactSection.module.css';
@@ -21,35 +23,8 @@ export default function ContactSection() {
   // Dynamically load Google reCAPTCHA v3 script only when form is interacted with
   useEffect(() => {
     if (!siteKey || !formFocused) return;
-    if (document.querySelector('script[src*="recaptcha/api.js"]')) return;
-
-    const script = document.createElement('script');
-    script.src = `https://www.google.com/recaptcha/api.js?render=${siteKey}`;
-    script.async = true;
-    script.defer = true;
-    document.body.appendChild(script);
+    loadRecaptchaScript(siteKey);
   }, [siteKey, formFocused]);
-
-  const getCaptchaToken = (): Promise<string> => {
-    return new Promise((resolve) => {
-      if (!siteKey || !(window as any).grecaptcha) {
-        resolve('dev-bypass');
-        return;
-      }
-
-      (window as any).grecaptcha.ready(() => {
-        (window as any).grecaptcha
-          .execute(siteKey, { action: 'submit_inquiry' })
-          .then((token: string) => {
-            resolve(token);
-          })
-          .catch((err: any) => {
-            console.error('reCAPTCHA execution error:', err);
-            resolve('dev-bypass');
-          });
-      });
-    });
-  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -67,7 +42,12 @@ export default function ContactSection() {
 
     try {
       // Fetch CAPTCHA token and attach it
-      const token = await getCaptchaToken();
+      const token = await getRecaptchaToken(siteKey, 'submit_inquiry');
+      if (!token) {
+        setErrorMsg('Security verification (Google reCAPTCHA) could not load. Please disable any script blocker or try again.');
+        setLoading(false);
+        return;
+      }
       formData.append('captchaToken', token);
 
       const res = await fetch('/api/inquiries', {
@@ -77,6 +57,7 @@ export default function ContactSection() {
 
       if (res.ok) {
         setSuccess(true);
+        window.dispatchEvent(new CustomEvent(INQUIRY_SUBMITTED_EVENT));
         formElement.reset();
         setFileName(null);
       } else {
@@ -183,14 +164,25 @@ export default function ContactSection() {
                 <div className={styles.successMsg}>
                   <CheckCircle2 size={48} className={styles.successIcon} />
                   <h4>Inquiry Sent Successfully!</h4>
-                  <p>Thank you for reaching out. Our team will review your requirements.</p>
-                  <button
-                    type="button"
-                    className={styles.resetBtn}
-                    onClick={() => setSuccess(false)}
-                  >
-                    Send Another Inquiry
-                  </button>
+                  <p>Thank you for reaching out. Our team will review your requirements — your Product Catalogue PDF is now unlocked.</p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', justifyContent: 'center' }}>
+                    <a
+                      href="/api/catalogue/download"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-primary btn-md"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                    >
+                      <Download size={16} /> Open Catalogue (PDF)
+                    </a>
+                    <button
+                      type="button"
+                      className={styles.resetBtn}
+                      onClick={() => setSuccess(false)}
+                    >
+                      Send Another Inquiry
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <form className={styles.form} onSubmit={handleSubmit} onFocus={() => setFormFocused(true)} onClick={() => setFormFocused(true)}>
