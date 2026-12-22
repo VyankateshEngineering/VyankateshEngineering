@@ -8,6 +8,7 @@ import { deleteFromBlob as del, uploadToBlob } from "@/lib/blob";
 import { requireAdmin } from "@/lib/security/adminAuth";
 import { recordAuditEvent } from "@/lib/security/auditLog";
 import { getPublicPortalPrefix, INTERNAL_PORTAL_PREFIX } from "@/lib/admin-config";
+import { notifyIndexNow } from "@/lib/indexnow";
 
 function revalidateGalleryPaths() {
   revalidateTag("gallery");
@@ -18,6 +19,7 @@ function revalidateGalleryPaths() {
     revalidatePath("/sitemap.xml");
     revalidatePath(`${INTERNAL_PORTAL_PREFIX}/gallery`);
     revalidatePath(`${pub}/gallery`);
+    void notifyIndexNow(["/", "/gallery"]);
   } catch {}
 }
 

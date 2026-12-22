@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/security/adminAuth";
 import { recordAuditEvent } from "@/lib/security/auditLog";
 import { sanitizeInput } from "@/lib/security/sanitize";
 import { getPublicPortalPrefix, INTERNAL_PORTAL_PREFIX } from "@/lib/admin-config";
+import { notifyIndexNow } from "@/lib/indexnow";
 
 const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -28,6 +29,7 @@ function revalidateCategoryPaths(slug?: string) {
     revalidatePath(`${INTERNAL_PORTAL_PREFIX}/products`);
     revalidatePath(`${pub}/products`);
     if (slug) revalidatePath(`/categories/${slug}`);
+    void notifyIndexNow(["/", ...(slug ? [`/categories/${slug}`] : [])]);
   } catch {
     // ignore outside request
   }

@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/security/adminAuth";
 import { recordAuditEvent } from "@/lib/security/auditLog";
 import { isSafeMapEmbedUrl, sanitizeInput } from "@/lib/security/sanitize";
 import { getPublicPortalPrefix, INTERNAL_PORTAL_PREFIX } from "@/lib/admin-config";
+import { notifyIndexNow } from "@/lib/indexnow";
 
 function revalidateCompanyPaths() {
   revalidateTag("company");
@@ -18,6 +19,7 @@ function revalidateCompanyPaths() {
     revalidatePath(`${INTERNAL_PORTAL_PREFIX}/company-profile`);
     revalidatePath(`${pub}/company-profile`);
     revalidatePath("/sitemap.xml");
+    void notifyIndexNow(["/", "/about"]);
   } catch {}
 }
 

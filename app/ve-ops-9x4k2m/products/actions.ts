@@ -8,6 +8,7 @@ import { deleteFromBlob as del, uploadToBlob } from "@/lib/blob";
 import { requireAdmin } from "@/lib/security/adminAuth";
 import { recordAuditEvent } from "@/lib/security/auditLog";
 import { getPublicPortalPrefix, INTERNAL_PORTAL_PREFIX } from "@/lib/admin-config";
+import { notifyIndexNow } from "@/lib/indexnow";
 
 function slugify(input: string): string {
   return input
@@ -30,6 +31,11 @@ function revalidateProductPaths(slug: string, categorySlug?: string | null) {
     revalidatePath("/sitemap.xml");
     revalidatePath(`${INTERNAL_PORTAL_PREFIX}/products`);
     revalidatePath(`${pub}/products`);
+    void notifyIndexNow([
+      "/",
+      `/products/${slug}`,
+      ...(categorySlug ? [`/categories/${categorySlug}`] : []),
+    ]);
   } catch {
     // ignore outside request
   }
