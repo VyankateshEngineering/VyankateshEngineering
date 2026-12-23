@@ -25,6 +25,7 @@ const RESERVED_PUBLIC_PREFIXES = new Set([
   "/gallery",
   "/catalogue",
   "/catalogue-print",
+  "/knowledge",
   "/products",
   "/categories",
   "/login",
@@ -60,6 +61,7 @@ const DECOY_PATHS = [
   "/wp-login.php",
   "/wp-content",
   "/wp-includes",
+  "/wp-json",
   "/administrator",
   "/phpmyadmin",
   "/pma",
@@ -74,17 +76,59 @@ const DECOY_PATHS = [
   "/auth",
   "/xmlrpc.php",
   "/config.php",
+  "/phpinfo",
   "/.env",
   "/.git",
+  "/.svn",
+  "/.hg",
+  "/.aws",
+  "/.docker",
+  "/.kube",
+  "/.htaccess",
+  "/.htpasswd",
+  "/.ds_store",
   "/server-status",
   "/actuator",
   "/console",
+  "/swagger",
+  "/api-docs",
+  "/openapi.json",
+  "/graphql",
+  "/telescope",
+  "/horizon",
+  "/debug",
+  "/_profiler",
+  "/package.json",
+  "/package-lock.json",
+  "/tsconfig.json",
+  "/next.config.mjs",
+  "/next.config.js",
+  "/wrangler.jsonc",
+  "/wrangler.toml",
+  "/prisma",
+  "/error.html",
+  "/audit_report.json",
+  "/tsc_output.txt",
+  "/vyankateshengg-index-urls.txt",
 ];
+
+const DANGEROUS_PROBE_EXT_RE =
+  /\.(php\d*|phtml|asp|aspx|jsp|jspx|cgi|pl|py|rb|sh|bash|bat|cmd|ps1|bak|old|orig|save|swp|swo|sql|sqlite|db|log|yml|yaml|toml|ini|conf|config|env)$/i;
 
 export function isDecoyProbePath(pathname: string): boolean {
   const lower = pathname.toLowerCase();
+  if (lower.includes("..") || lower.includes("\0")) {
+    return true;
+  }
+  if (DANGEROUS_PROBE_EXT_RE.test(lower)) {
+    return true;
+  }
   for (const prefix of DECOY_PATHS) {
-    if (lower === prefix || lower.startsWith(`${prefix}/`)) {
+    if (
+      lower === prefix ||
+      lower.startsWith(`${prefix}/`) ||
+      (prefix === "/.env" && lower.startsWith("/.env."))
+    ) {
       return true;
     }
   }

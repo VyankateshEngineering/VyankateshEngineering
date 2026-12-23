@@ -238,7 +238,7 @@ export default function InquiriesClient({
                       <td>
                         <div style={{ fontWeight: 600 }}>{inq.name}</div>
                         <a
-                          href={`mailto:${inq.email}`}
+                          href={`mailto:${inq.email.replace(/[^a-zA-Z0-9._%+\-@]/g, "")}`}
                           style={{ fontSize: 12, color: "#1d4ed8", textDecoration: "none" }}
                         >
                           {inq.email}

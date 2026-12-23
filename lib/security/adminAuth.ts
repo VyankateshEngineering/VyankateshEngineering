@@ -23,10 +23,44 @@ export async function requireAdmin(): Promise<AdminContext> {
     throw new Error("Unauthorized");
   }
 
-  const user = session.user as { id?: string; email?: string | null; role?: string };
+  const user = session.user as {
+    id?: string;
+    email?: string | null;
+    role?: string;
+    authAt?: number;
+  };
   const role = (user.role ?? "").toLowerCase();
   if (role !== "admin") {
     throw new Error("Forbidden");
+  }
+
+  // Immediate session revocation check when backed by DB user accounts:
+  // rotating the passphrase updates `users.updated_at`, invalidating older JWTs.
+  if (user.id && user.id !== "env-admin" && typeof user.authAt === "number") {
+    try {
+      const { prisma } = await import("@/lib/db");
+      const dbUser = await prisma.user.findUnique({
+        where: { id: user.id },
+        select: { role: true, updatedAt: true },
+      });
+      if (dbUser) {
+        if ((dbUser.role ?? "").toLowerCase() !== "admin") {
+          throw new Error("Forbidden");
+        }
+        const updatedMs = new Date(dbUser.updatedAt).getTime();
+        if (Number.isFinite(updatedMs) && updatedMs > user.authAt + 2000) {
+          throw new Error("Session expired after credential change");
+        }
+      }
+    } catch (err) {
+      if (
+        err instanceof Error &&
+        (err.message === "Forbidden" || err.message.startsWith("Session expired"))
+      ) {
+        throw err;
+      }
+      // DB unreachable -> allow verified signed JWT fallback safely
+    }
   }
 
   let ip = "unknown";

@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { serverEnv } from '@/lib/validations/env';
 import { settings } from '@/data/settings';
 import { verifyCaptcha } from '@/lib/security/captcha';
-import { sanitizeInput, stripHeaderInjection } from '@/lib/security/sanitize';
+import { sanitizeInput, stripHeaderInjection, verifySameOriginRequest } from '@/lib/security/sanitize';
 import { rateLimit, getClientIp } from '@/lib/security/rateLimiter';
 import { validateUploadedFile } from '@/lib/security/fileValidation';
 import { recordAuditEvent } from '@/lib/security/auditLog';
@@ -101,6 +101,16 @@ async function attachCatalogueUnlockCookie(req: Request, res: NextResponse): Pro
 
 export async function POST(req: Request) {
   try {
+    // 0. Block cross-site CSRF submissions and oversized multipart payloads
+    if (!verifySameOriginRequest(req)) {
+      return jsonError('Cross-origin inquiry submissions are not allowed.', 403);
+    }
+
+    const contentLength = Number(req.headers.get('content-length') || '0');
+    if (Number.isFinite(contentLength) && contentLength > 6.5 * 1024 * 1024) {
+      return jsonError('Payload exceeds the maximum allowed upload size.', 413);
+    }
+
     // 1. Rate limiting (defense in depth — middleware also limits)
     const ip = getClientIp(req.headers);
 
@@ -179,7 +189,14 @@ export async function POST(req: Request) {
     const cleanEmail = stripHeaderInjection(sanitizeInput(rawEmail));
     const cleanCompanyName = rawCompanyName ? stripHeaderInjection(sanitizeInput(rawCompanyName)) : '';
     const cleanRequirement = stripHeaderInjection(sanitizeInput(rawRequirement));
-    const cleanMessage = sanitizeInput(rawMessage);
+    const cleanMessage = sanitizeInput(rawMessage).replace(/\0/g, '').trim();
+
+    if (process.env.NODE_ENV === 'production') {
+      const emailAllowed = rateLimit(`inq-email:${cleanEmail}`, 5, 15 * 60 * 1000);
+      if (!emailAllowed) {
+        return jsonError('Too many inquiries submitted for this email. Please try again shortly.', 429);
+      }
+    }
 
     // 8. Deduplication check
     const dedupKey = `${cleanEmail}|${cleanRequirement}|${cleanMessage.slice(0, 50)}`;
@@ -249,9 +266,7 @@ export async function POST(req: Request) {
         console.error('[Inquiries] Resend unexpected error:', mailErr);
       }
     } else {
-      console.warn('[Inquiries] RESEND_API_KEY not configured. Email not sent.');
-      console.log('[Inquiries] Would send to:', serverEnv.CONTACT_EMAIL);
-      console.log('[Inquiries] Subject:', `[Inquiry] ${cleanRequirement} from ${cleanName}`);
+      console.warn('[Inquiries] RESEND_API_KEY not configured. Email delivery skipped.');
     }
 
     // 12. Save inquiry to Supabase PostgreSQL database

@@ -34,11 +34,12 @@ export default function ConsentAwareAnalytics({ gaId, clarityId }: Props) {
 
   if (!allowed) return null;
 
+  const safeGaId = (gaId || '').replace(/[^a-zA-Z0-9_-]/g, '');
   const safeClarityId = (clarityId || '').replace(/[^a-zA-Z0-9_-]/g, '');
 
   return (
     <>
-      {gaId && <GoogleAnalytics gaId={gaId} />}
+      {safeGaId && <GoogleAnalytics gaId={safeGaId} />}
       {safeClarityId && (
         <Script
           id="ms-clarity"

@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { galleryItems as fallbackGallery } from '@/data/gallery';
 import { revalidateTag } from 'next/cache';
 import { requireAdmin } from '@/lib/security/adminAuth';
+import { verifySameOriginRequest } from '@/lib/security/sanitize';
 
 export const revalidate = 3600;
 
@@ -20,7 +21,11 @@ function mapDbGallery(db: any) {
 export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
-    const category = url.searchParams.get('category');
+    const categoryRaw = url.searchParams.get('category');
+    const category = categoryRaw ? categoryRaw.trim() : null;
+    if (category && (category.length > 100 || !/^[a-zA-Z0-9\s_&-]+$/.test(category))) {
+      return NextResponse.json({ error: 'Invalid category parameter' }, { status: 400 });
+    }
 
     let items: any[] = [];
     try {
@@ -64,7 +69,10 @@ export async function GET(req: Request) {
   }
 }
 
-export async function POST() {
+export async function POST(req: Request) {
+  if (!verifySameOriginRequest(req)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  }
   try {
     await requireAdmin();
   } catch {

@@ -17,7 +17,6 @@ export default function AutoInquiryPopup() {
 
   const isExcludedRoute =
     pathname.startsWith('/catalogue-print') ||
-    pathname.startsWith('/ve-ops-') ||
     pathname.startsWith('/admin');
 
   useEffect(() => {

@@ -67,11 +67,18 @@ function checkRateLimit(
 
 function buildSanitizedHeaders(req: NextRequest, pathname: string): Headers {
   const h = new Headers(req.headers);
-  // Strip any client-supplied internal routing or Next.js subrequest spoof headers
+  // Strip any client-supplied internal routing, host-override, or Next.js subrequest spoof headers
   h.delete("x-middleware-subrequest");
+  h.delete("x-middleware-rewrite");
+  h.delete("x-middleware-invoke");
+  h.delete("x-middleware-next");
+  h.delete("x-middleware-override-headers");
   h.delete("x-portal-request");
   h.delete("x-portal-base");
   h.delete("x-invoke-path");
+  h.delete("x-invoke-query");
+  h.delete("x-action-redirect");
+  h.delete("x-forwarded-host");
   h.set("x-pathname", pathname);
   h.set("x-url", req.nextUrl.href);
   return h;
@@ -80,10 +87,11 @@ function buildSanitizedHeaders(req: NextRequest, pathname: string): Headers {
 function applySecurityHeaders(req: NextRequest, res: NextResponse): NextResponse {
   const forwardedProto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
   const isHttps = req.nextUrl.protocol === "https:" || forwardedProto === "https";
+  const isProd = process.env.NODE_ENV === "production";
 
   const csp = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://*.clarity.ms https://www.bing.com",
+    `script-src 'self' ${isProd ? "" : "'unsafe-eval' "}'unsafe-inline' https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://*.clarity.ms https://www.bing.com`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: blob: https://res.cloudinary.com https://*.supabase.co https://maps.googleapis.com https://maps.gstatic.com https://streetviewpixels-pa.googleapis.com https://www.google-analytics.com https://www.googletagmanager.com https://*.clarity.ms https://www.bing.com https://c.bing.com",
@@ -97,6 +105,16 @@ function applySecurityHeaders(req: NextRequest, res: NextResponse): NextResponse
   ].join("; ");
 
   res.headers.set("Content-Security-Policy", csp);
+  res.headers.set("X-Frame-Options", "DENY");
+  res.headers.set("X-Content-Type-Options", "nosniff");
+  res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.headers.set(
+    "Permissions-Policy",
+    "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+  );
+  res.headers.set("Cross-Origin-Opener-Policy", "same-origin");
+  res.headers.set("Cross-Origin-Resource-Policy", "same-origin");
+  res.headers.set("X-Permitted-Cross-Domain-Policies", "none");
   if (isHttps) {
     res.headers.set(
       "Strict-Transport-Security",
@@ -135,7 +153,7 @@ const portalAuthMiddleware = auth(async (req) => {
     60_000
   );
   if (!allowed) {
-    return new NextResponse("Too many requests.", {
+    const res429 = new NextResponse("Too many requests.", {
       status: 429,
       headers: {
         "Retry-After": "60",
@@ -143,6 +161,7 @@ const portalAuthMiddleware = auth(async (req) => {
         "X-Robots-Tag": "noindex, nofollow",
       },
     });
+    return applySecurityHeaders(req, res429);
   }
 
   const session = (req as unknown as {
@@ -159,7 +178,7 @@ const portalAuthMiddleware = auth(async (req) => {
     const redir = NextResponse.redirect(loginUrl);
     redir.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
     redir.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
-    return redir;
+    return applySecurityHeaders(req, redir);
   }
 
   if (isLogin && isAdminAuthenticated) {
@@ -169,7 +188,7 @@ const portalAuthMiddleware = auth(async (req) => {
     const redir = NextResponse.redirect(dashUrl);
     redir.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
     redir.headers.set("Cache-Control", "no-store");
-    return redir;
+    return applySecurityHeaders(req, redir);
   }
 
   const requestHeaders = buildSanitizedHeaders(req, path);
@@ -189,6 +208,25 @@ const portalAuthMiddleware = auth(async (req) => {
 });
 
 export default async function middleware(req: NextRequest, event: NextFetchEvent) {
+  // Reject unsafe trace/debug HTTP methods and malformed oversized URLs
+  const method = req.method.toUpperCase();
+  if (method === "TRACE" || method === "TRACK" || method === "CONNECT" || method === "DEBUG") {
+    return applySecurityHeaders(
+      req,
+      new NextResponse("Method Not Allowed", {
+        status: 405,
+        headers: { Allow: "GET, HEAD, POST, OPTIONS", "Cache-Control": "no-store" },
+      })
+    );
+  }
+
+  if (req.url.length > 4096) {
+    return applySecurityHeaders(
+      req,
+      new NextResponse("URI Too Long", { status: 414, headers: { "Cache-Control": "no-store" } })
+    );
+  }
+
   // Enforce canonical www host (301 permanent redirect apex -> https://www.vyankateshengg.com)
   // so Google/Bing do not split indexing authority across apex and www.
   const rawHost = (req.headers.get("host") || req.nextUrl.hostname || "").split(":")[0].toLowerCase();
@@ -197,14 +235,15 @@ export default async function middleware(req: NextRequest, event: NextFetchEvent
     canonicalUrl.protocol = "https:";
     canonicalUrl.hostname = "www.vyankateshengg.com";
     canonicalUrl.port = "";
-    return NextResponse.redirect(canonicalUrl, 301);
+    return applySecurityHeaders(req, NextResponse.redirect(canonicalUrl, 301));
   }
 
   const path = req.nextUrl.pathname;
+  const normalizedLower = path.toLowerCase().replace(/\/+$/, "") || "/";
   const ip = getClientIp(req.headers);
 
-  // Enforce gated catalogue PDF downloads: visitors must complete the inquiry form first.
-  if (path === CATALOGUE_PDF_PATH) {
+  // Enforce gated catalogue PDF downloads case-insensitively and across trailing-slash variants
+  if (normalizedLower === CATALOGUE_PDF_PATH.toLowerCase() || normalizedLower.endsWith(".pdf")) {
     const unlockCookie = req.cookies.get(CATALOGUE_COOKIE_NAME)?.value;
     const unlocked = await verifyCatalogueUnlockToken(unlockCookie);
     if (!unlocked) {
@@ -212,25 +251,31 @@ export default async function middleware(req: NextRequest, event: NextFetchEvent
       gateUrl.pathname = "/catalogue";
       gateUrl.search = "?unlock=1";
       gateUrl.hash = "#unlock-catalogue";
-      return NextResponse.redirect(gateUrl, 302);
+      const redir = NextResponse.redirect(gateUrl, 302);
+      redir.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
+      redir.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      return applySecurityHeaders(req, redir);
     }
     const downloadUrl = req.nextUrl.clone();
     downloadUrl.pathname = CATALOGUE_DOWNLOAD_API;
     downloadUrl.search = "";
-    return NextResponse.rewrite(downloadUrl);
+    const res = NextResponse.rewrite(downloadUrl);
+    res.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    return applySecurityHeaders(req, res);
   }
 
   const publicPrefix = getPublicPortalPrefix();
 
-  // 1. Stealth-block common scanner/admin probe paths with an opaque 404
-  if (isDecoyProbePath(path)) {
+  // 1. Stealth-block common scanner/admin probe paths & public /api/auth/* discovery endpoints
+  if (isDecoyProbePath(path) || normalizedLower === "/api/auth" || normalizedLower.startsWith("/api/auth/")) {
     return stealthNotFound(req);
   }
 
   // 2. If ADMIN_PORTAL_PATH is customized, hide the underlying internal folder from direct access
   if (
     publicPrefix !== INTERNAL_PORTAL_PREFIX &&
-    (path === INTERNAL_PORTAL_PREFIX || path.startsWith(`${INTERNAL_PORTAL_PREFIX}/`))
+    (normalizedLower === INTERNAL_PORTAL_PREFIX || normalizedLower.startsWith(`${INTERNAL_PORTAL_PREFIX}/`))
   ) {
     return stealthNotFound(req);
   }
@@ -251,17 +296,16 @@ export default async function middleware(req: NextRequest, event: NextFetchEvent
   // 4. Rate limit & harden API routes
   if (path.startsWith("/api/")) {
     const isInquiry = path === "/api/inquiries";
-    const isAuth = path.startsWith("/api/auth");
-    const limit = isInquiry ? 5 : isAuth ? 20 : 60;
+    const limit = isInquiry ? 5 : 60;
 
     const { allowed, remaining } = checkRateLimit(
-      `${ip}:api:${isInquiry ? "inq" : isAuth ? "auth" : "gen"}`,
+      `${ip}:api:${isInquiry ? "inq" : "gen"}`,
       limit,
       60_000
     );
 
     if (!allowed) {
-      return new NextResponse(
+      const res429 = new NextResponse(
         JSON.stringify({ error: "Too many requests. Please try again later." }),
         {
           status: 429,
@@ -270,9 +314,11 @@ export default async function middleware(req: NextRequest, event: NextFetchEvent
             "Retry-After": "60",
             "X-RateLimit-Remaining": "0",
             "Cache-Control": "no-store",
+            "X-Robots-Tag": "noindex, nofollow",
           },
         }
       );
+      return applySecurityHeaders(req, res429);
     }
 
     const requestHeaders = buildSanitizedHeaders(req, path);
@@ -281,7 +327,6 @@ export default async function middleware(req: NextRequest, event: NextFetchEvent
     });
     response.headers.set("X-RateLimit-Remaining", String(remaining));
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
-    response.headers.set("X-Content-Type-Options", "nosniff");
     return applySecurityHeaders(req, response);
   }
 
@@ -290,11 +335,15 @@ export default async function middleware(req: NextRequest, event: NextFetchEvent
   const res = NextResponse.next({
     request: { headers: requestHeaders },
   });
+  if (normalizedLower === "/catalogue-print") {
+    res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    res.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
+  }
   return applySecurityHeaders(req, res);
 }
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|css|js|txt|xml)$).*)",
+    "/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|txt|xml)$).*)",
   ],
 };

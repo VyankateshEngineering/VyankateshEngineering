@@ -1,7 +1,13 @@
 /* eslint-disable @next/next/no-img-element */
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { auth } from '@/lib/auth';
+import { CATALOGUE_COOKIE_NAME, verifyCatalogueUnlockToken } from '@/lib/security/catalogueGate';
 import { settings } from '@/data/settings';
 import { products } from '@/data/products';
 import styles from './page.module.css';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Catalogue Print View',
@@ -18,7 +24,20 @@ const groupedProducts = products.reduce((acc, product) => {
   return acc;
 }, {} as Record<string, typeof products>);
 
-export default function CataloguePrintPage() {
+export default async function CataloguePrintPage() {
+  if (process.env.NODE_ENV === 'production') {
+    const cookieStore = await cookies();
+    const unlocked = await verifyCatalogueUnlockToken(
+      cookieStore.get(CATALOGUE_COOKIE_NAME)?.value
+    );
+    if (!unlocked) {
+      const session = await auth();
+      const role = ((session?.user as { role?: string } | undefined)?.role ?? '').toLowerCase();
+      if (!session?.user || role !== 'admin') {
+        redirect('/catalogue?unlock=1#unlock-catalogue');
+      }
+    }
+  }
   // Pre-calculate product pages to support pagination
   const productPages: { category: string; chunk: typeof products; isContinuation: boolean }[] = [];
   Object.entries(groupedProducts).forEach(([category, items]) => {

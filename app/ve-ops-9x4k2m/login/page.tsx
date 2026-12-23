@@ -6,6 +6,7 @@ import { Activity, Lock, ShieldCheck } from "lucide-react";
 import { getPublicPortalPrefix, getSafePortalCallbackUrl } from "@/lib/admin-config";
 import { headers } from "next/headers";
 import { recordAuditEvent } from "@/lib/security/auditLog";
+import { getClientIp } from "@/lib/security/rateLimiter";
 import LoginFormClient from "./LoginFormClient";
 
 export const dynamic = "force-dynamic";
@@ -41,7 +42,7 @@ export default async function PortalLoginPage({
     const trap = String(formData.get("company_code") ?? "").trim();
     if (trap.length > 0) {
       const h = await headers();
-      const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+      const ip = getClientIp(h);
       await recordAuditEvent({
         action: "LOGIN_HONEYPOT_TRAP",
         actor: String(formData.get("email") || "bot"),

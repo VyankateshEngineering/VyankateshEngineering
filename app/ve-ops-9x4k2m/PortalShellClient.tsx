@@ -98,9 +98,7 @@ export default function PortalShellClient({
   const allItems = groups.flatMap((g) => g.items);
   const currentTitle =
     allItems.find((item) =>
-      item.exact
-        ? pathname === item.href || pathname === "/ve-ops-9x4k2m"
-        : pathname.startsWith(item.href)
+      item.exact ? pathname === item.href : pathname.startsWith(item.href)
     )?.label ?? "Operations Console";
 
   const renderNav = (onNavigate?: () => void) => (
@@ -111,7 +109,7 @@ export default function PortalShellClient({
           {group.items.map((item) => {
             const Icon = item.icon;
             const isActive = item.exact
-              ? pathname === item.href || pathname === "/ve-ops-9x4k2m"
+              ? pathname === item.href
               : pathname.startsWith(item.href);
             return (
               <Link

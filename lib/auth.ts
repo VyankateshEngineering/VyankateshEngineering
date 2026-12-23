@@ -3,14 +3,11 @@ import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { authConfig } from "@/lib/auth.config";
 import { getPublicPortalPrefix } from "@/lib/admin-config";
+import { getClientIp } from "@/lib/security/rateLimiter";
 
 function extractClientMeta(req?: Request): { ip: string; userAgent: string } {
   if (!req?.headers) return { ip: "unknown", userAgent: "unknown" };
-  const forwarded = req.headers.get("x-forwarded-for");
-  const ip =
-    forwarded?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip")?.trim() ||
-    "unknown";
+  const ip = getClientIp(req.headers);
   const userAgent = req.headers.get("user-agent") || "unknown";
   return { ip, userAgent };
 }
@@ -32,6 +29,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const { ip, userAgent } = extractClientMeta(request);
 
         if (!credentials?.email || !credentials?.password) {
+          return null;
+        }
+
+        const trap = String((credentials as Record<string, unknown>).company_code ?? "").trim();
+        if (trap.length > 0) {
           return null;
         }
 
@@ -97,8 +99,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           // Database unreachable or unmigrated — allow env fallback check below if configured
         }
 
-        // Secure env fallback when no matching DB user authenticated
-        if (!authenticatedUser) {
+        // Secure env fallback ONLY when no DB operator accounts exist yet (unseeded/unreachable DB).
+        // Once DB users exist, old env hashes/passwords cannot bypass rotated DB credentials.
+        if (!authenticatedUser && dbUserCount === 0) {
           const envEmail = process.env.ADMIN_EMAIL?.toLowerCase().trim();
           const envPasswordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
           const envPasswordPlain = process.env.ADMIN_PASSWORD;
@@ -110,9 +113,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 authenticatedUser = { id: "env-admin", email: envEmail, role: "admin" };
               }
             } else if (
-              dbUserCount === 0 &&
+              process.env.NODE_ENV !== "production" &&
               envPasswordPlain &&
-              envPasswordPlain.length >= 8 &&
+              envPasswordPlain.length >= 12 &&
               envPasswordPlain !== "admin123" &&
               constantTimeCompare(password, envPasswordPlain)
             ) {
@@ -167,6 +170,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           token.sub ?? (token.id as string);
         (session.user as unknown as { role?: string }).role =
           token.role as string;
+        (session.user as unknown as { authAt?: number }).authAt =
+          typeof token.authAt === "number" ? token.authAt : undefined;
       }
       return session;
     },

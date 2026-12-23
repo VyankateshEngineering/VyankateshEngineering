@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db';
+import { isSafeHttpUrl } from '@/lib/security/sanitize';
 import {
   FALLBACK_KNOWLEDGE_ARTICLES,
   type KnowledgeArticlePublic,
@@ -68,7 +69,10 @@ export async function getKnowledgeArticles(): Promise<KnowledgeArticlePublic[]> 
           category,
           author: 'Vyankatesh Engineering Desk',
           tags: [category, 'Die Casting Tooling', 'DIN 1.2344 H-13'],
-          coverImage: row.coverBlobUrl?.trim() || '/products/jet-cool-core-pins.png',
+          coverImage:
+            row.coverBlobUrl?.trim() && isSafeHttpUrl(row.coverBlobUrl.trim())
+              ? row.coverBlobUrl.trim()
+              : '/products/jet-cool-core-pins.png',
           coverAlt: row.title,
           readTime: estimateReadTime(textContent || row.excerpt || ''),
           updatedAt: row.updatedAt ? new Date(row.updatedAt).toISOString().slice(0, 10) : '2026-12-20',
