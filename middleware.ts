@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import type { NextFetchEvent, NextRequest } from "next/server";
 import NextAuth from "next-auth";
 import { authConfig } from "@/lib/auth.config";
 import { getClientIp } from "@/lib/security/rateLimiter";
@@ -120,7 +120,75 @@ function stealthNotFound(req: NextRequest): NextResponse {
   return applySecurityHeaders(req, res);
 }
 
-export default auth(async (req: NextRequest & { auth: unknown }) => {
+const portalAuthMiddleware = auth(async (req) => {
+  const path = req.nextUrl.pathname;
+  const ip = getClientIp(req.headers);
+  const publicPrefix = getPublicPortalPrefix();
+  const subPath = path.slice(publicPrefix.length) || "/";
+  const isLogin = subPath === "/login" || subPath.startsWith("/login/");
+
+  // Rate limit portal traffic (stricter on login page)
+  const portalLimit = isLogin ? 30 : 120;
+  const { allowed } = checkRateLimit(
+    `${ip}:portal:${isLogin ? "login" : "app"}`,
+    portalLimit,
+    60_000
+  );
+  if (!allowed) {
+    return new NextResponse("Too many requests.", {
+      status: 429,
+      headers: {
+        "Retry-After": "60",
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+      },
+    });
+  }
+
+  const session = (req as unknown as {
+    auth?: { user?: { role?: string } } | null;
+  }).auth;
+  const isAdminAuthenticated =
+    !!session?.user && (session.user.role ?? "").toLowerCase() === "admin";
+
+  if (!isLogin && !isAdminAuthenticated) {
+    const loginUrl = req.nextUrl.clone();
+    loginUrl.pathname = `${publicPrefix}/login`;
+    loginUrl.search = "";
+    loginUrl.searchParams.set("callbackUrl", path + req.nextUrl.search);
+    const redir = NextResponse.redirect(loginUrl);
+    redir.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    redir.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    return redir;
+  }
+
+  if (isLogin && isAdminAuthenticated) {
+    const dashUrl = req.nextUrl.clone();
+    dashUrl.pathname = publicPrefix;
+    dashUrl.search = "";
+    const redir = NextResponse.redirect(dashUrl);
+    redir.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    redir.headers.set("Cache-Control", "no-store");
+    return redir;
+  }
+
+  const requestHeaders = buildSanitizedHeaders(req, path);
+  requestHeaders.set("x-portal-request", "1");
+  requestHeaders.set("x-portal-base", publicPrefix);
+
+  const rewriteUrl = req.nextUrl.clone();
+  rewriteUrl.pathname = `${INTERNAL_PORTAL_PREFIX}${subPath === "/" ? "" : subPath}`;
+
+  const response = NextResponse.rewrite(rewriteUrl, {
+    request: { headers: requestHeaders },
+  });
+  response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive, nosnippet");
+  response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
+  response.headers.set("Pragma", "no-cache");
+  return applySecurityHeaders(req, response);
+});
+
+export default async function middleware(req: NextRequest, event: NextFetchEvent) {
   // Enforce canonical www host (301 permanent redirect apex -> https://www.vyankateshengg.com)
   // so Google/Bing do not split indexing authority across apex and www.
   const rawHost = (req.headers.get("host") || req.nextUrl.hostname || "").split(":")[0].toLowerCase();
@@ -167,73 +235,17 @@ export default auth(async (req: NextRequest & { auth: unknown }) => {
     return stealthNotFound(req);
   }
 
-  // 3. Disguised Operations Portal routing & protection
+  // 3. Disguised Operations Portal routing & protection (Auth.js runs strictly here)
   const isPortalRequest =
     path === publicPrefix || path.startsWith(`${publicPrefix}/`);
 
   if (isPortalRequest) {
-    const subPath = path.slice(publicPrefix.length) || "/";
-    const isLogin = subPath === "/login" || subPath.startsWith("/login/");
-
-    // Rate limit portal traffic (stricter on login page)
-    const portalLimit = isLogin ? 30 : 120;
-    const { allowed } = checkRateLimit(
-      `${ip}:portal:${isLogin ? "login" : "app"}`,
-      portalLimit,
-      60_000
-    );
-    if (!allowed) {
-      return new NextResponse("Too many requests.", {
-        status: 429,
-        headers: {
-          "Retry-After": "60",
-          "Cache-Control": "no-store",
-          "X-Robots-Tag": "noindex, nofollow",
-        },
-      });
-    }
-
-    const session = (req as unknown as {
-      auth?: { user?: { role?: string } };
-    }).auth;
-    const isAdminAuthenticated =
-      !!session?.user && (session.user.role ?? "").toLowerCase() === "admin";
-
-    if (!isLogin && !isAdminAuthenticated) {
-      const loginUrl = req.nextUrl.clone();
-      loginUrl.pathname = `${publicPrefix}/login`;
-      loginUrl.search = "";
-      loginUrl.searchParams.set("callbackUrl", path + req.nextUrl.search);
-      const redir = NextResponse.redirect(loginUrl);
-      redir.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
-      redir.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
-      return redir;
-    }
-
-    if (isLogin && isAdminAuthenticated) {
-      const dashUrl = req.nextUrl.clone();
-      dashUrl.pathname = publicPrefix;
-      dashUrl.search = "";
-      const redir = NextResponse.redirect(dashUrl);
-      redir.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
-      redir.headers.set("Cache-Control", "no-store");
-      return redir;
-    }
-
-    const requestHeaders = buildSanitizedHeaders(req, path);
-    requestHeaders.set("x-portal-request", "1");
-    requestHeaders.set("x-portal-base", publicPrefix);
-
-    const rewriteUrl = req.nextUrl.clone();
-    rewriteUrl.pathname = `${INTERNAL_PORTAL_PREFIX}${subPath === "/" ? "" : subPath}`;
-
-    const response = NextResponse.rewrite(rewriteUrl, {
-      request: { headers: requestHeaders },
-    });
-    response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive, nosnippet");
-    response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
-    response.headers.set("Pragma", "no-cache");
-    return applySecurityHeaders(req, response);
+    return (
+      portalAuthMiddleware as unknown as (
+        request: NextRequest,
+        context: NextFetchEvent
+      ) => Promise<Response | undefined>
+    )(req, event);
   }
 
   // 4. Rate limit & harden API routes
@@ -273,13 +285,13 @@ export default auth(async (req: NextRequest & { auth: unknown }) => {
     return applySecurityHeaders(req, response);
   }
 
-  // 5. Public pages: forward sanitized headers without altering appearance or caching
+  // 5. Public pages: forward sanitized headers without running Auth.js cookies
   const requestHeaders = buildSanitizedHeaders(req, path);
   const res = NextResponse.next({
     request: { headers: requestHeaders },
   });
   return applySecurityHeaders(req, res);
-});
+}
 
 export const config = {
   matcher: [
